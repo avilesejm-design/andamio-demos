@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demos · Eleazar Avilés, Learning Experience Design</title>
+<meta name="description" content="Interactive demos of learning tools designed and built by Eleazar Avilés: staff onboarding, microlearning, dashboards and learner-facing platforms.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B2A24;--muted:#5C6B63;--paper:#F4F1EA;--card:#fff;--green:#2F7A55;--line:rgba(27,42,36,.1)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+a{color:inherit}
+header{max-width:1080px;margin:0 auto;padding:72px 24px 32px}
+.kicker{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);font-weight:600}
+h1{font-family:Fraunces,serif;font-weight:500;font-size:clamp(36px,5vw,56px);line-height:1.05;margin:14px 0 16px}
+header p{max-width:680px;color:var(--muted);font-size:18px}
+.links{margin-top:20px;display:flex;gap:18px;flex-wrap:wrap;font-weight:500}
+.links a{text-decoration:none;border-bottom:1.5px solid var(--green);padding-bottom:2px}
+main{max-width:1080px;margin:0 auto;padding:16px 24px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px}
+.card{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(20,40,30,.35);display:flex;flex-direction:column;text-decoration:none;transition:transform .2s ease, box-shadow .2s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 1px 0 var(--line),0 26px 50px -26px rgba(20,40,30,.45)}
+.card img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;display:block;border-bottom:1px solid var(--line)}
+.body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-weight:600}
+h2{font-family:Fraunces,serif;font-weight:500;font-size:24px;line-height:1.2}
+.body p{color:var(--muted);font-size:15px}
+.cta{margin-top:auto;padding-top:10px;font-weight:600;font-size:15px}
+.hint{font-size:13px;color:var(--muted);background:#F1F6F2;border-radius:10px;padding:8px 10px}
+footer{max-width:1080px;margin:0 auto;padding:0 24px 56px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Live demos · Learning Experience Design</div>
+  <h1>Learning tools you can click through</h1>
+  <p>Public copies of platforms I designed and built for a bilingual school, with sample data from a fictional school, "Colegio Modelo". Interface text is in Spanish because the original users are Argentine teachers.</p>
+  <div class="links">
+    <a href="https://github.com/avilesejm-design">Case studies on GitHub</a>
+    <a href="https://www.linkedin.com/in/eleazar-aviles-lxd">LinkedIn</a>
+    <a href="mailto:avilesejm@gmail.com">avilesejm@gmail.com</a>
+  </div>
+</header>
+<main>
+  <a class="card" href="sendero/">
+    <img src="assets/sendero.gif" alt="Onboarding path with scenario questions that unlock each step">
+    <div class="body">
+      <span class="tag">Staff onboarding</span>
+      <h2>Sendero de Bienvenida</h2>
+      <p>Gamified onboarding for new teachers. Each step is one short idea plus an applied scenario. Solve it and the next step unlocks; there's no "mark as complete".</p>
+      <span class="hint">Test login is already filled in. Just press “Iniciar sendero”.</span>
+      <span class="cta">Open demo →</span>
+    </div>
+  </a>
+  <a class="card" href="al-dia/">
+    <img src="assets/al-dia.gif" alt="Monthly microlearning capsule with a check question and a confirmation matrix">
+    <div class="body">
+      <span class="tag">Microlearning · Compliance</span>
+      <h2>Al Día</h2>
+      <p>A five-minute capsule a month with a situation to solve. Confirming records that the person read it. Coordinators see who confirmed what and remind only those who haven't.</p>
+      <span class="hint">Switch between “Docente” and “Coordinación” at the top.</span>
+      <span class="cta">Open demo →</span>
+    </div>
+  </a>
+  <a class="card" href="panel/">
+    <img src="assets/panel.png" alt="Leadership dashboard">
+    <div class="body">
+      <span class="tag">Learning data</span>
+      <h2>Leadership dashboard</h2>
+      <p>Key figures for leadership, with collapsible sections that still show the headline figure when closed. Sample data.</p>
+      <span class="cta">Open demo →</span>
+    </div>
+  </a>
+  <a class="card" href="campus/">
+    <img src="assets/campus.png" alt="Student virtual campus">
+    <div class="body">
+      <span class="tag">Learner experience</span>
+      <h2>Student campus</h2>
+      <p>A virtual campus built around the day: the class on now, what's due next, grades. Includes a teacher view.</p>
+      <span class="cta">Open demo →</span>
+    </div>
+  </a>
+  <a class="card" href="familias/">
+    <img src="assets/familias.png" alt="Family portal">
+    <div class="body">
+      <span class="tag">Community</span>
+      <h2>Family portal</h2>
+      <p>A public calendar and news, plus a private area for families with circulars to confirm and progress reports.</p>
+      <span class="cta">Open demo →</span>
+    </div>
+  </a>
+</main>
+<footer>Designed and built by Eleazar Avilés · HTML, CSS, JavaScript and Supabase · These demos run in your browser with sample data and save nothing to a server.</footer>
+</body>
+</html>

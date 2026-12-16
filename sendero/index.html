@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ═══════════════════════════════════════════════════════════
+     TEMPLATE ANDAMIO — Sendero de Bienvenida (onboarding gamificado)
+     Este archivo es un template genérico, sin datos de ningún
+     colegio real. Los bloques marcados [EDITAR] son los puntos de
+     personalización por cliente: nombre del colegio, paleta,
+     enlaces del footer, credenciales de Supabase y el contenido de
+     ONBOARDING_STRUCTURE. El resto de la lógica (auth, XP, quiz,
+     desbloqueo secuencial) no debería tocarse por cliente.
+     ═══════════════════════════════════════════════════════════ -->
+<title>Sendero de Bienvenida | Andamio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS DE DISEÑO [EDITAR]
+   Paleta de ejemplo (Andamio): blanco y verde oscuro. El verde
+   oscuro se usa como color estructural (headers, footer, texto) y
+   el verde medio/claro como acento de acción, éxito y logro (XP,
+   paso activo). Para un cliente nuevo, reemplazá los valores de
+   abajo por los colores de su isologo — el resto del archivo usa
+   estas variables, no hace falta tocar nada más.
+   ============================================================ */
+:root {
+    --cream:        #FFFFFF;
+    --cream-deep:    #EAF3EC;
+    --ink:          #12241C;
+    --moss-900:     #12241C;
+    --moss-700:     #1E4B34;
+    --moss-600:     #2F7D50;
+    --moss-400:     #7FC79D;
+    --moss-100:     #DFF3E7;
+    --moss-50:      #F1FAF5;
+    --accent-600:    #1E4B34;
+    --accent-500:    #4FA672;
+    --accent-100:    #DFF3E7;
+    --coral-600:    #C0392B;
+    --coral-100:    #FBE4E1;
+    --stone-600:    #5B6459;
+    --stone-400:    #8B9186;
+    --stone-200:    #D8D9CF;
+    --paper:        #FFFFFF;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body:    'Inter', system-ui, sans-serif;
+    --radius:       14px;
+    --radius-sm:    8px;
+    --shadow-card:  0 1px 2px rgba(18,36,28,0.06), 0 8px 24px rgba(18,36,28,0.07);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    background: var(--cream);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; margin: 0; color: var(--moss-900); }
+
+button { font-family: var(--font-body); }
+
+a { color: var(--moss-600); }
+
+::selection { background: var(--accent-100); }
+
+/* Foco visible en todo elemento interactivo — accesibilidad */
+a:focus-visible, button:focus-visible, input:focus-visible,
+[tabindex]:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--accent-500);
+    outline-offset: 2px;
+}
+
+.hidden { display: none !important; }
+
+/* ============================================================
+   PANTALLA DE INGRESO
+   ============================================================ */
+#login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+        radial-gradient(circle at 15% 15%, var(--moss-100) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, var(--accent-100) 0%, transparent 40%),
+        var(--cream);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--paper);
+    border-radius: 20px;
+    box-shadow: var(--shadow-card);
+    padding: 36px 32px;
+    border: 1px solid var(--cream-deep);
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.login-brand img {
+    height: 40px;
+    width: 40px;
+    object-fit: contain;
+    background: white;
+    border-radius: 8px;
+    padding: 3px;
+    border: 1px solid var(--stone-200);
+}
+
+.login-brand .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--stone-400);
+    font-weight: 600;
+}
+
+.login-brand .name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--moss-900);
+    line-height: 1.2;
+}
+
+.login-card h1 {
+    font-size: 1.7rem;
+    margin-bottom: 6px;
+}
+
+.login-sub {
+    color: var(--stone-600);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 26px;
+}
+
+.field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.field-group label { font-size: 0.82rem; font-weight: 600; color: var(--moss-700); }
+.field-group input {
+    border: 1.5px solid var(--stone-200);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    font-size: 0.95rem;
+    background: var(--cream);
+    color: var(--ink);
+}
+.field-group input:focus { border-color: var(--moss-400); background: white; }
+
+.btn {
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--moss-600); color: white; width: 100%; }
+.btn-primary:hover:not(:disabled) { background: var(--moss-700); }
+.btn-ghost { background: transparent; color: var(--moss-700); border: 1.5px solid var(--stone-200); width: 100%; }
+.btn-ghost:hover:not(:disabled) { border-color: var(--moss-400); }
+
+.login-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+
+.login-status {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--stone-600);
+    min-height: 1.2em;
+}
+.login-status.is-error { color: var(--coral-600); }
+
+.spinner {
+    display: inline-block;
+    width: 13px; height: 13px;
+    border: 2px solid rgba(255,255,255,0.45);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+.btn-ghost .spinner { border-color: rgba(47,125,80,0.3); border-top-color: var(--moss-600); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   SHELL PRINCIPAL / DASHBOARD
+   ============================================================ */
+#app-shell { min-height: 100vh; }
+
+.topbar {
+    background: var(--moss-900);
+    color: var(--cream);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.topbar-brand { display: flex; align-items: center; gap: 10px; }
+.topbar-brand img { height: 30px; width: 30px; border-radius: 6px; background: white; padding: 2px; }
+.topbar-brand span { font-family: var(--font-display); font-size: 1.05rem; }
+
+.topbar-user { display: flex; align-items: center; gap: 14px; }
+.xp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(79,166,114,0.18);
+    border: 1px solid rgba(79,166,114,0.4);
+    color: var(--accent-100);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.topbar-user .email {
+    font-size: 0.8rem;
+    opacity: 0.75;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.btn-logout {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: var(--cream);
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+.btn-logout:hover { border-color: rgba(255,255,255,0.5); }
+
+.shell-body {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+}
+
+.hero-block {
+    margin-bottom: 26px;
+}
+.hero-block .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--moss-600);
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.hero-block h1 { font-size: 2rem; margin-bottom: 8px; }
+.hero-block p { color: var(--stone-600); max-width: 560px; line-height: 1.55; font-size: 0.95rem; }
+
+/* Resumen de avance general */
+.overview-panel {
+    background: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 20px 22px;
+    margin-bottom: 30px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+@media (max-width: 720px) { .overview-panel { grid-template-columns: 1fr; } }
+
+.overview-item { display: flex; align-items: center; gap: 12px; }
+.overview-ring {
+    flex: 0 0 auto;
+    position: relative;
+    width: 52px; height: 52px;
+}
+.overview-ring svg { transform: rotate(-90deg); }
+.overview-ring .ring-track { fill: none; stroke: var(--stone-200); stroke-width: 5; }
+.overview-ring .ring-fill { fill: none; stroke: var(--moss-600); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
+.overview-ring .ring-label {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 700; color: var(--moss-700);
+}
+.overview-text .t-title { font-size: 0.85rem; font-weight: 700; color: var(--moss-900); margin-bottom: 2px; }
+.overview-text .t-sub { font-size: 0.76rem; color: var(--stone-500); }
+
+/* Tarjetas de tópico */
+.topics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+@media (max-width: 860px) { .topics-grid { grid-template-columns: 1fr; } }
+
+.topic-card {
+    background: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 20px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.topic-card:hover { border-color: var(--moss-400); transform: translateY(-2px); }
+.topic-card.is-active { border-color: var(--moss-600); background: var(--moss-50); }
+
+.topic-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: var(--moss-100);
+    color: var(--moss-700);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem;
+}
+
+.topic-card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+.topic-card .topic-desc { font-size: 0.8rem; color: var(--stone-500); line-height: 1.4; min-height: 34px; }
+
+/* Mini-sendero (preview de 5 pasos dentro de la tarjeta) */
+.mini-trail { display: flex; align-items: center; gap: 4px; }
+.mini-node {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--stone-200);
+}
+.mini-node.is-done { background: var(--moss-600); }
+.mini-node.is-current { background: var(--accent-500); }
+
+.topic-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    color: var(--stone-500);
+    font-weight: 600;
+}
+.topic-card-footer .badge-final {
+    color: var(--accent-600);
+}
+
+/* ============================================================
+   VISTA DE SENDERO (5 PASOS DE UN TÓPICO)
+   ============================================================ */
+#trail-view {
+    background: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 26px;
+    margin-top: 26px;
+}
+
+.trail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+.trail-header .back-link {
+    background: none; border: none; cursor: pointer;
+    color: var(--moss-600); font-weight: 600; font-size: 0.82rem;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 0; margin-bottom: 8px;
+}
+.trail-header h2 { font-size: 1.5rem; }
+
+/* Camino SVG con 5 nodos */
+.trail-path-wrap { position: relative; overflow-x: auto; padding: 6px 2px 18px; margin-bottom: 6px; }
+.trail-path { display: flex; align-items: center; }
+
+/* Pista de que hay más pasos a la derecha: solo se agrega (vía JS, en
+   renderTrail) cuando el sendero realmente no entra en el ancho visible
+   — en mobile, con tópicos de 6 pasos, si no se ve nada indicando que
+   hay que deslizar, el usuario cree que el tópico termina en el 3er paso. */
+.trail-path-wrap.is-scrollable::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 18px;
+    width: 36px;
+    background: linear-gradient(to right, transparent, var(--paper));
+    pointer-events: none;
+}
+.trail-scroll-hint {
+    display: none;
+    font-size: 0.74rem;
+    color: var(--stone-500);
+    font-weight: 600;
+    margin: -2px 0 14px;
+}
+.trail-path-wrap.is-scrollable + .trail-scroll-hint { display: block; }
+.trail-node-btn {
+    background: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 4px; flex: 0 0 auto; width: 92px;
+}
+.trail-node-btn:disabled { cursor: not-allowed; }
+.node-circle {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.95rem;
+    border: 2.5px solid var(--stone-200);
+    background: var(--cream);
+    color: var(--stone-400);
+    transition: all 0.15s ease;
+}
+.trail-node-btn:not(:disabled):hover .node-circle { border-color: var(--moss-400); }
+.node-circle.is-done { background: var(--moss-600); border-color: var(--moss-600); color: white; }
+.node-circle.is-current {
+    background: var(--accent-500); border-color: var(--accent-500); color: white;
+    box-shadow: 0 0 0 5px rgba(79,166,114,0.2);
+}
+.node-label { font-size: 0.72rem; text-align: center; color: var(--stone-600); font-weight: 600; line-height: 1.25; }
+.trail-connector { flex: 1; height: 3px; background: var(--stone-200); min-width: 20px; margin: 0 -6px 26px; border-radius: 2px; }
+.trail-connector.is-filled { background: var(--moss-600); }
+
+/* Panel del paso activo */
+.step-panel {
+    border-top: 1.5px solid var(--cream-deep);
+    padding-top: 20px;
+}
+.step-panel .step-kicker {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--accent-600); font-weight: 700; margin-bottom: 6px;
+}
+.step-panel h3 { font-size: 1.3rem; margin-bottom: 14px; }
+
+.media-slot {
+    margin-bottom: 18px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--moss-50);
+    border: 1px solid var(--cream-deep);
+}
+.media-slot iframe, .media-slot video { width: 100%; display: block; aspect-ratio: 16/9; border: none; }
+.media-slot audio { width: 100%; display: block; margin: 14px; }
+.media-slot img { width: 100%; display: block; }
+.media-slot.is-empty {
+    padding: 26px; text-align: center; color: var(--stone-400); font-size: 0.85rem;
+}
+
+.step-content-md { line-height: 1.7; font-size: 0.95rem; color: var(--ink); }
+.step-content-md h1, .step-content-md h2, .step-content-md h3 { margin: 18px 0 8px; font-size: 1.1rem; }
+.step-content-md p { margin: 0 0 12px; }
+.step-content-md ul, .step-content-md ol { margin: 0 0 12px; padding-left: 22px; }
+.step-content-md a { color: var(--moss-600); font-weight: 600; }
+.step-content-md code { background: var(--cream-deep); padding: 2px 5px; border-radius: 4px; font-size: 0.85em; }
+
+.step-footer {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.step-footer .xp-note { font-size: 0.8rem; color: var(--stone-500); font-weight: 600; }
+
+.locked-note {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--coral-100); color: var(--coral-600);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    font-size: 0.85rem; font-weight: 600;
+}
+
+.completion-banner {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--moss-100); color: var(--moss-900);
+    border-radius: var(--radius-sm); padding: 16px 18px;
+    font-size: 0.9rem;
+}
+.completion-banner .trophy { font-size: 1.6rem; }
+
+/* ============================================================
+   ACTIVIDAD DE EVALUACIÓN (quiz) — mecanismo de avance automático
+   ============================================================ */
+.activity-block {
+    margin-top: 22px;
+    background: var(--moss-50);
+    border: 1.5px solid var(--moss-100);
+    border-radius: var(--radius);
+    padding: 20px;
+}
+.activity-kicker {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--moss-700); font-weight: 700; margin-bottom: 4px;
+}
+.activity-hint { font-size: 0.82rem; color: var(--stone-600); margin: 0 0 16px; }
+
+.quiz-question { margin-bottom: 16px; }
+.quiz-question-text { font-size: 0.9rem; font-weight: 600; color: var(--ink); margin: 0 0 8px; }
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-option {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--paper); border: 1.5px solid var(--stone-200);
+    border-radius: var(--radius-sm); padding: 10px 12px;
+    font-size: 0.86rem; cursor: pointer; transition: border-color 0.12s ease;
+}
+.quiz-option:hover { border-color: var(--moss-400); }
+.quiz-option input { accent-color: var(--moss-600); }
+
+.quiz-feedback { margin-top: 14px; font-size: 0.85rem; font-weight: 600; min-height: 1.2em; }
+.quiz-feedback.is-success { color: var(--moss-700); }
+.quiz-feedback.is-error { color: var(--coral-600); }
+.quiz-feedback.is-warning { color: var(--accent-600); }
+
+/* ============================================================
+   FOOTER INSTITUCIONAL
+   ============================================================ */
+.site-footer {
+    background: var(--moss-900);
+    color: var(--cream);
+    margin-top: 50px;
+}
+.footer-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 24px 26px;
+}
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 30px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+.footer-logo {
+    height: 44px; width: 44px; object-fit: contain;
+    background: white; border-radius: 10px; padding: 4px;
+    flex: 0 0 auto;
+}
+.footer-brand-name { font-family: var(--font-display); font-size: 1.1rem; }
+.footer-brand-tag { font-size: 0.78rem; color: rgba(255,255,255,0.65); font-style: italic; margin-top: 2px; }
+
+.footer-values-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 30px;
+}
+@media (max-width: 900px) { .footer-values-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .footer-values-grid { grid-template-columns: 1fr; } }
+
+.value-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: var(--radius-sm);
+    padding: 16px 14px;
+}
+.value-card .value-icon { font-size: 1.3rem; margin-bottom: 8px; display: block; }
+.value-card .value-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; color: var(--cream); }
+.value-card .value-desc { font-size: 0.76rem; line-height: 1.4; color: rgba(255,255,255,0.7); }
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    margin-bottom: 18px;
+}
+.footer-links a {
+    color: var(--cream);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    opacity: 0.85;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.footer-links a:hover { opacity: 1; text-decoration: underline; }
+
+.footer-bottom {
+    font-size: 0.74rem;
+    color: rgba(255,255,255,0.5);
+}
+
+@media (max-width: 600px) {
+    .shell-body { padding: 20px 14px 50px; }
+    .overview-panel { padding: 16px; }
+    #trail-view { padding: 18px; }
+    .btn { min-height: 44px; }
+    .footer-inner { padding: 32px 18px 22px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= PANTALLA DE LOGIN ================= -->
+<section id="login-screen">
+    <div class="login-card">
+        <div class="login-brand">
+            <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%231E4B34'/%3E%3Ctext%20x='32'%20y='42'%20font-family='Georgia,serif'%20font-size='26'%20fill='%23FFFFFF'%20text-anchor='middle'%3EAn%3C/text%3E%3C/svg%3E" alt="Isologo del colegio">
+            <div>
+                <div class="eyebrow">Colegio Modelo</div>
+                <div class="name">Sendero de Bienvenida</div>
+            </div>
+        </div>
+        <h1>Empecemos el recorrido</h1>
+        <p class="login-sub">Ingresá con el correo institucional autorizado por el colegio. Si es tu primera vez, creá tu cuenta — solo se habilita si tu correo está en la lista aprobada.</p>
+
+        <div class="field-group">
+            <label for="login-email">Correo institucional</label>
+            <input type="email" id="login-email" value="prueba@prueba.com" placeholder="nombre.apellido@tucolegio.edu.ar" autocomplete="username">
+        </div>
+        <div class="field-group">
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" value="123456" placeholder="Tu contraseña" autocomplete="current-password">
+        </div>
+
+        <div class="login-actions">
+            <button class="btn btn-primary" id="btn-login" onclick="handleLogin()">Iniciar sendero</button>
+            <button class="btn btn-ghost" id="btn-signup" onclick="handleSignup()">Crear cuenta con mi correo</button>
+        </div>
+        <div class="login-status" id="login-status" aria-live="polite">Demo pública: los datos de prueba ya están cargados. Tocá “Iniciar sendero”.</div>
+    </div>
+</section>
+
+<!-- ================= APP PRINCIPAL ================= -->
+<div id="app-shell" class="hidden">
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%231E4B34'/%3E%3Ctext%20x='32'%20y='42'%20font-family='Georgia,serif'%20font-size='26'%20fill='%23FFFFFF'%20text-anchor='middle'%3EAn%3C/text%3E%3C/svg%3E" alt="Isologo del colegio">
+            <span>Sendero de Bienvenida</span>
+        </div>
+        <div class="topbar-user">
+            <span class="xp-pill">⭐ <span id="xp-total">0</span> XP</span>
+            <span class="email" id="topbar-email"></span>
+            <button class="btn-logout" onclick="handleLogout()">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <main class="shell-body">
+        <div class="hero-block">
+            <div class="eyebrow">Onboarding docente</div>
+            <h1 id="greeting-title">Bienvenida/o al equipo</h1>
+            <p>Recorré los tópicos a tu ritmo. Cada paso se destraba resolviendo una situación real: no hay botón de “ya lo vi”. Tu avance se guarda automáticamente.</p>
+        </div>
+
+        <!-- Panel de avance general (conectado a los niveles de cada tópico) -->
+        <div class="overview-panel" id="overview-panel"></div>
+
+        <!-- Tarjetas de los 3 tópicos -->
+        <div class="topics-grid" id="topics-grid"></div>
+
+        <!-- Vista de sendero de 5 pasos del tópico seleccionado -->
+        <section id="trail-view" class="hidden"></section>
+    </main>
+
+    <!-- ================= FOOTER INSTITUCIONAL [EDITAR] =================
+         Logo: por defecto es un monograma SVG genérico embebido
+         (no depende de ningún archivo de imagen externo, así el
+         template sigue siendo un único .html portable). Para un
+         cliente real, lo más simple es reemplazar el `src="data:..."`
+         de cada <img> de logo por la ruta a su isologo real.
+         Los 5 valores y los links de abajo son PLACEHOLDER: texto y
+         URLs listos para que edites directamente en este bloque. -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <img class="footer-logo" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%231E4B34'/%3E%3Ctext%20x='32'%20y='42'%20font-family='Georgia,serif'%20font-size='26'%20fill='%23FFFFFF'%20text-anchor='middle'%3EAn%3C/text%3E%3C/svg%3E" alt="Isologo del colegio">
+                <div>
+                    <div class="footer-brand-name">Colegio Modelo</div>
+                    <div class="footer-brand-tag">[EDITAR] Bajada institucional del colegio</div>
+                </div>
+            </div>
+
+            <div class="footer-values-grid">
+                <div class="value-card">
+                    <span class="value-icon" aria-hidden="true">🌱</span>
+                    <div class="value-title">Ecología</div>
+                    <div class="value-desc">Hábitos y proyectos con foco ambiental en cada nivel.</div>
+                </div>
+                <div class="value-card">
+                    <span class="value-icon" aria-hidden="true">🌎</span>
+                    <div class="value-title">Ciudadanía global</div>
+                    <div class="value-desc">Pensamiento crítico con mirada internacional.</div>
+                </div>
+                <div class="value-card">
+                    <span class="value-icon" aria-hidden="true">🗣️</span>
+                    <div class="value-title">Aprendizaje activo</div>
+                    <div class="value-desc">Participación y práctica constante dentro y fuera del aula.</div>
+                </div>
+                <div class="value-card">
+                    <span class="value-icon" aria-hidden="true">🤝</span>
+                    <div class="value-title">Comunidad</div>
+                    <div class="value-desc">Vínculos cercanos entre familias, docentes y alumnos.</div>
+                </div>
+                <div class="value-card">
+                    <span class="value-icon" aria-hidden="true">📚</span>
+                    <div class="value-title">Enseñanza con sentido</div>
+                    <div class="value-desc">Enfoque pedagógico centrado en la comprensión profunda.</div>
+                </div>
+            </div>
+
+            <div class="footer-links">
+                <a href="#" target="_blank" rel="noopener">🌐 Sitio web del colegio</a>
+                <a href="mailto:coordinacion@tucolegio.edu.ar">✉️ Consultas a coordinación</a>
+                <a href="#" target="_blank" rel="noopener">📋 Portal de planificación (docentes)</a>
+                <a href="#" target="_blank" rel="noopener">📘 Manual de convivencia</a>
+                <a href="#" target="_blank" rel="noopener">💬 Soporte técnico del staff</a>
+            </div>
+
+            <div class="footer-bottom">
+                © 2026 Colegio Modelo — [EDITAR] Ciudad, Provincia
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+/* ============================================================
+   CONFIGURACIÓN DE SUPABASE
+   Reemplazá con las credenciales de tu proyecto. Podés usar un
+   proyecto de Supabase existente o crear uno nuevo dedicado al
+   onboarding — el esquema necesario está documentado en
+   SETUP-SUPABASE.md (se entrega junto a este archivo).
+   ============================================================ */
+const SUPABASE_URL = 'https://fzdqzpoyavzsmehqbiei.supabase.co'; // proyecto demo 'andamio-demo'
+const SUPABASE_KEY = 'sb_publishable_gxX7rARrOfNsX_C9k_wvIw_gE6VDs5B'; // proyecto demo 'andamio-demo'
+
+let _supabase = null;
+try {
+    _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} catch (err) {
+    console.warn('Supabase todavía no está configurado (esperado en modo demo):', err.message);
+}
+
+/* ============================================================
+   CONTROL TEMPORAL DE ACCESO
+   Mientras no tengas cargada la tabla `allowed_emails`, dejá esto
+   en `false` para poder probar el registro con cualquier correo.
+   Cuando cargues la lista (ver SETUP-SUPABASE.md), volvé a poner
+   `true` para reactivar el chequeo contra el colegio.
+   ============================================================ */
+const REQUIRE_AUTHORIZED_EMAIL = true;
+const SUPABASE_CONFIGURADO = _supabase !== null && !SUPABASE_URL.includes('TU-PROYECTO') && !SUPABASE_KEY.includes('TU_SUPABASE');
+
+/* ============================================================
+   MODO DEMO — sin Supabase
+   Mientras no tengas el backend armado, dejá esto en `true` para
+   probar toda la app (login, sendero, XP, progreso) guardando todo
+   en el navegador (localStorage), sin ningún llamado a Supabase.
+   Cuando tengas SUPABASE_URL / SUPABASE_KEY reales cargados,
+   cambiá esto a `false` para conectar de verdad.
+
+   Mientras esté en `true`, el login solo se habilita con el
+   correo/contraseña de prueba definidos en DEMO_EMAIL /
+   DEMO_PASSWORD — cualquier otra combinación muestra error.
+   ============================================================ */
+const DEMO_MODE = true;
+const DEMO_EMAIL = 'prueba@prueba.com';
+const DEMO_PASSWORD = '123456';
+const DEMO_STORAGE_KEY = 'onboarding_demo_progress_v1';
+
+function demoCargarProgreso() {
+    try {
+        const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+        return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch (err) {
+        return new Set();
+    }
+}
+function demoGuardarProgreso() {
+    localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify([...completedSteps]));
+}
+
+/* ============================================================
+   ESTRUCTURA DE CONTENIDO (3 tópicos x 5 pasos)
+   Esto es contenido PLACEHOLDER en markdown para que puedas
+   reemplazarlo directamente acá, o (recomendado a futuro) cargarlo
+   desde una tabla `onboarding_steps` en Supabase — ver
+   intentarCargarContenidoDesdeSupabase() más abajo, que ya intenta
+   traerlo del backend y solo usa este arreglo como respaldo.
+
+   media.type admite: 'youtube' | 'vimeo' | 'drive' | 'video' |
+   'audio' | 'image' | 'iframe' | null
+
+   step_type admite: 'quiz' | 'info' (default 'quiz' si se omite).
+   - 'quiz': el paso avanza solo respondiendo correctamente la
+     actividad (ver `activity` más abajo); comportamiento actual.
+   - 'info': paso de solo lectura, sin evaluación (pensado para
+     contenido que cambia cada ciclo lectivo, ej. novedades o fechas
+     importantes). Se completa con un botón manual y no necesita
+     `activity`.
+   ============================================================ */
+/* ============================================================
+   ONBOARDING_STRUCTURE [EDITAR] — contenido de ejemplo genérico
+   (Colegio Modelo, sin datos de ningún cliente real)
+
+   Este arreglo es el respaldo local: si `onboarding_topics` /
+   `onboarding_steps` existen en Supabase, esos datos pisan esto en
+   tiempo de ejecución (ver intentarCargarContenidoDesdeSupabase
+   más abajo). Para un cliente nuevo, lo más simple es cargar su
+   contenido real en esas tablas y dejar este arreglo tal cual,
+   como respaldo por si la conexión falla.
+
+   Estructura de ejemplo: 4 tópicos — Bienvenida, Nuestra Propuesta
+   Pedagógica, Evaluar y dar Feedback, Este ciclo lectivo.
+   "Este ciclo lectivo" queda separado y es el único tópico con un
+   paso step_type: 'info' — pensado para que Coordinación edite
+   SOLO esto cada año sin tocar el resto del contenido pedagógico.
+   ============================================================ */
+let ONBOARDING_STRUCTURE = [
+    {
+        id: 'topic-1', title: 'Bienvenida a Colegio Modelo', icon: '👋',
+        description: 'Quiénes somos, nuestro equipo y a quién acudir para cada cosa.',
+        steps: [
+            { id: 'step-1-1', title: 'Nuestra historia', xp: 20, step_type: 'info', media: { type: null, url: '' },
+              content_md: '## Colegio Modelo\n\nColegio Modelo nació con la idea de formar personas curiosas, reflexivas y comprometidas con su comunidad. Este sendero te acompaña en tus primeras semanas: quiénes somos, cómo trabajamos y con quién contás para cada cosa.\n\nCada paso es breve: una idea central y una situación para resolver. Avanzás cuando la resolvés bien.' },
+            { id: 'step-1-2', title: 'Roles y equipo', xp: 20, step_type: 'quiz', media: { type: null, url: '' },
+              content_md: '## Quién es quién\n\nCada nivel tiene un/a **coordinador/a pedagógico/a**: es tu primer contacto para planificación, evaluación, asistencia y convivencia. **Dirección** interviene en temas institucionales o cuando coordinación lo deriva.\n\nRegla práctica: si afecta a un alumno o a tu clase, empezá por coordinación.',
+              activity: { type: 'quiz', passing_score: 1, questions: [
+                { id: 'q1', text: 'Un alumno de tu curso faltó tres veces esta semana y la familia no responde los mensajes. ¿Qué hacés primero?', options: ['Le escribís directamente a Dirección General', 'Lo hablás con tu coordinador/a de nivel', 'Esperás a la próxima reunión de padres'], correct_index: 1 }
+              ]} }
+        ]
+    },
+    {
+        id: 'topic-2', title: 'Nuestra Propuesta Pedagógica', icon: '🧭',
+        description: 'Enseñar para comprender: de qué se trata y cómo se ve en una planificación.',
+        steps: [
+            { id: 'step-2-1', title: 'Conocer no es comprender', xp: 25, step_type: 'quiz', media: { type: null, url: '' },
+              content_md: '## Conocimiento no es lo mismo que comprensión\n\nSaber datos es tener **conocimiento**. Poder usar ese conocimiento de forma flexible, en una situación nueva, es **comprender**.\n\nPor eso planificamos a partir de lo que los alumnos tienen que poder *hacer* con lo que aprenden, no solo de la lista de contenidos.',
+              activity: { type: 'quiz', passing_score: 1, questions: [
+                { id: 'q1', text: 'Tus alumnos recitan sin errores las fases de la mitosis, pero no pueden explicar por qué una herida cicatriza. ¿Qué te dice eso?', options: ['Que ya comprendieron el tema y podés avanzar', 'Que el tema es demasiado difícil para su edad', 'Que tienen conocimiento, pero todavía no comprensión'], correct_index: 2 }
+              ]} },
+            { id: 'step-2-2', title: 'Preguntas guía', xp: 25, step_type: 'quiz', media: { type: null, url: '' },
+              content_md: '## Preguntas que atraviesan la unidad\n\nUna pregunta guía es **abierta**, no se responde con un dato y vuelve a aparecer a lo largo de la unidad. Le da sentido a cada clase: los alumnos saben para qué están aprendiendo lo que aprenden.',
+              activity: { type: 'quiz', passing_score: 1, questions: [
+                { id: 'q1', text: 'Estás armando una unidad de Historia. ¿Cuál funciona mejor como pregunta guía?', options: ['¿Qué hace que una sociedad decida cambiar?', '¿En qué año fue la Revolución de Mayo?', 'Enumerá tres causas de la Revolución de Mayo.'], correct_index: 0 }
+              ]} }
+        ]
+    },
+    {
+        id: 'topic-3', title: 'Evaluar y dar Feedback', icon: '📊',
+        description: 'Cómo evaluamos durante el proceso y cómo devolvemos para que sirva.',
+        steps: [
+            { id: 'step-3-1', title: 'Evaluación formativa', xp: 20, step_type: 'quiz', media: { type: null, url: '' },
+              content_md: '## Un proceso, no solo un resultado\n\nLa evaluación formativa sirve para **decidir qué hacer en la próxima clase**. Lo informal (una pregunta al pasar, un borrador, una charla) también cuenta como evidencia.',
+              activity: { type: 'quiz', passing_score: 1, questions: [
+                { id: 'q1', text: 'A mitad de la unidad notás que la mitad del grupo confunde dos conceptos clave. ¿Qué hacés?', options: ['Seguís con lo planificado y lo evaluás en la prueba final', 'Ajustás la próxima clase para trabajar esa confusión', 'Ponés una nota baja para que estudien más'], correct_index: 1 }
+              ]} },
+            { id: 'step-3-2', title: 'Escalera de retroalimentación', xp: 20, step_type: 'quiz', media: { type: null, url: '' },
+              content_md: '## Devolver en cuatro escalones\n\n1. **Clarificar:** preguntar para entender lo que el alumno quiso hacer.\n2. **Valorar:** nombrar con precisión lo que funciona.\n3. **Expresar inquietudes:** señalar problemas como preguntas, no como sentencias.\n4. **Sugerir:** proponer un próximo paso concreto.',
+              activity: { type: 'quiz', passing_score: 1, questions: [
+                { id: 'q1', text: 'Un alumno te muestra un borrador con una idea poco clara. Siguiendo la escalera, ¿con qué empezás?', options: ['Le marcás los errores para que los corrija', 'Le sugerís cómo reescribir el párrafo', 'Le preguntás qué quiso decir en ese párrafo'], correct_index: 2 }
+              ]} }
+        ]
+    },
+    {
+        id: 'topic-4', title: 'Este ciclo lectivo', icon: '📅',
+        description: 'Novedades y fechas importantes. Este contenido se actualiza cada año.',
+        steps: [
+            { id: 'step-4-1', title: 'Novedades del ciclo', xp: 15, step_type: 'info', media: { type: null, url: '' },
+              content_md: '## Novedades de este ciclo\n\nAcá van las novedades y fechas importantes del ciclo lectivo.\n\n*Este es el único paso que Coordinación actualiza cada año: no hace falta tocar el resto del contenido pedagógico.*' }
+        ]
+    }
+];
+
+/* ============================================================
+   ACTIVIDAD DE EVALUACIÓN POR PASO (placeholder)
+   Cada paso necesita una `activity` para poder completarse — así
+   el avance siempre es automático (nunca manual), aunque el
+   contenido real todavía no esté cargado.
+
+   Por ahora se genera una pregunta de ejemplo por paso (la opción A
+   es la correcta) para poder probar el flujo. Cuando tengas el
+   contenido real, reemplazá `step.activity` de cada paso por su
+   propio objeto, con este formato:
+
+   activity: {
+       type: 'quiz',
+       passing_score: 2,          // cuántas hay que acertar para pasar
+       questions: [
+           { id: 'q1', text: '¿Pregunta real?', options: ['A','B','C'], correct_index: 0 },
+           { id: 'q2', text: '¿Otra pregunta?', options: ['A','B','C'], correct_index: 2 }
+       ]
+   }
+
+   Los pasos con step_type: 'info' no llevan `activity` — se saltean
+   acá porque se completan con un botón manual, no con un quiz.
+   ============================================================ */
+function generarActividadPlaceholder(title) {
+    return {
+        type: 'quiz',
+        passing_score: 1,
+        questions: [
+            {
+                id: 'q1',
+                text: `Pregunta de repaso sobre "${title}" (placeholder — reemplazar por la pregunta real).`,
+                options: ['Opción A (marcá esta por ahora)', 'Opción B', 'Opción C'],
+                correct_index: 0
+            }
+        ]
+    };
+}
+ONBOARDING_STRUCTURE.forEach(topic => {
+    topic.steps.forEach(step => {
+        if ((step.step_type || 'quiz') === 'quiz' && !step.activity) {
+            step.activity = generarActividadPlaceholder(step.title);
+        }
+    });
+});
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+let currentUser = null;
+let completedSteps = new Set();   // guarda step.id de pasos completados
+let activeTopicIndex = null;
+let quizAnswers = {};             // { [stepId]: { [questionId]: opcionSeleccionada } }
+
+/* ============================================================
+   UTILIDADES DE UI (loading states en botones)
+   ============================================================ */
+function setBtnLoading(btn, loading, loadingText, idleText) {
+    if (!btn) return;
+    if (loading) {
+        btn.dataset.idle = btn.dataset.idle || idleText || btn.innerText;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner" aria-hidden="true"></span>${loadingText}`;
+    } else {
+        btn.disabled = false;
+        btn.innerText = idleText || btn.dataset.idle || btn.innerText;
+    }
+}
+
+function escapeHtml(str = '') {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ============================================================
+   AUTENTICACIÓN — solo correos autorizados por el colegio
+   La lista vive en la tabla `allowed_emails` de Supabase.
+   Ver SETUP-SUPABASE.md para el esquema y las políticas RLS
+   recomendadas (incluye un trigger a nivel de base de datos para
+   que la validación no dependa solo del chequeo del cliente).
+   ============================================================ */
+async function correoAutorizado(email) {
+    try {
+        const { data, error } = await _supabase.rpc('correo_autorizado', { p_email: email });
+        if (error) {
+            console.warn('No se pudo validar el correo (revisá que la función correo_autorizado(text) exista en Supabase):', error.message);
+            return { ok: false, reason: 'schema' };
+        }
+        return { ok: !!data, reason: data ? null : 'not_listed' };
+    } catch (err) {
+        console.error(err);
+        return { ok: false, reason: 'network' };
+    }
+}
+
+async function handleSignup() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const status = document.getElementById('login-status');
+    const btn = document.getElementById('btn-signup');
+    if (!email || !password) {
+        status.textContent = 'Completá correo y contraseña.';
+        status.classList.add('is-error');
+        return;
+    }
+
+    if (DEMO_MODE) {
+        if (email !== DEMO_EMAIL || password !== DEMO_PASSWORD) {
+            status.classList.add('is-error');
+            status.textContent = 'Correo o contraseña incorrectos.';
+            return;
+        }
+        setBtnLoading(btn, true, 'Creando cuenta…', 'Crear cuenta con mi correo');
+        status.classList.remove('is-error');
+        status.textContent = 'Modo demo: creando cuenta local…';
+        await onLoginSuccess({ id: 'demo-user', email });
+        setBtnLoading(btn, false, '', 'Crear cuenta con mi correo');
+        return;
+    }
+
+    setBtnLoading(btn, true, 'Verificando correo…', 'Crear cuenta con mi correo');
+    status.classList.remove('is-error');
+
+    if (REQUIRE_AUTHORIZED_EMAIL) {
+        status.textContent = 'Verificando que tu correo esté autorizado…';
+        const check = await correoAutorizado(email);
+        if (!check.ok) {
+            setBtnLoading(btn, false, '', 'Crear cuenta con mi correo');
+            status.classList.add('is-error');
+            status.textContent = check.reason === 'not_listed'
+                ? 'Este correo no está en la lista autorizada por el colegio. Pedile a coordinación que lo agregue.'
+                : 'No se pudo verificar el correo. Intentá de nuevo en unos minutos.';
+            return;
+        }
+    } else {
+        console.warn('REQUIRE_AUTHORIZED_EMAIL está en false: cualquier correo puede registrarse. Recordá reactivarlo antes de producción.');
+    }
+
+    status.textContent = 'Creando tu cuenta…';
+    const { data, error } = await _supabase.auth.signUp({ email, password });
+    setBtnLoading(btn, false, '', 'Crear cuenta con mi correo');
+
+    if (error) {
+        status.classList.add('is-error');
+        status.textContent = 'No se pudo crear la cuenta: ' + error.message;
+        return;
+    }
+
+    if (data.user && !data.session) {
+        status.textContent = 'Cuenta creada. Revisá tu correo institucional para confirmarla antes de ingresar.';
+    } else {
+        await onLoginSuccess(data.user);
+    }
+}
+
+async function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const status = document.getElementById('login-status');
+    const btn = document.getElementById('btn-login');
+    if (!email || !password) {
+        status.textContent = 'Completá correo y contraseña.';
+        status.classList.add('is-error');
+        return;
+    }
+
+    if (DEMO_MODE) {
+        if (email !== DEMO_EMAIL || password !== DEMO_PASSWORD) {
+            status.classList.add('is-error');
+            status.textContent = 'Correo o contraseña incorrectos.';
+            return;
+        }
+        setBtnLoading(btn, true, 'Ingresando…', 'Iniciar sendero');
+        status.classList.remove('is-error');
+        status.textContent = 'Modo demo: entrando sin Supabase…';
+        await onLoginSuccess({ id: 'demo-user', email });
+        setBtnLoading(btn, false, '', 'Iniciar sendero');
+        return;
+    }
+
+    setBtnLoading(btn, true, 'Ingresando…', 'Iniciar sendero');
+    status.classList.remove('is-error');
+    status.textContent = 'Verificando credenciales…';
+
+    try {
+        const { data, error } = await _supabase.auth.signInWithPassword({ email, password });
+        setBtnLoading(btn, false, '', 'Iniciar sendero');
+
+        if (error) {
+            status.classList.add('is-error');
+            status.textContent = 'No se pudo iniciar sesión. Revisá tus datos o confirmá tu cuenta primero.';
+            return;
+        }
+
+        await onLoginSuccess(data.user);
+    } catch (err) {
+        console.error('Fallo de conexión al iniciar sesión:', err);
+        setBtnLoading(btn, false, '', 'Iniciar sendero');
+        status.classList.add('is-error');
+        status.textContent = 'No se pudo conectar con Supabase. Revisá que SUPABASE_URL y SUPABASE_KEY estén bien configurados en el archivo.';
+    }
+}
+
+async function handleLogout() {
+    if (!DEMO_MODE) await _supabase.auth.signOut();
+    currentUser = null;
+    completedSteps = new Set();
+    document.getElementById('app-shell').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('login-status').textContent = 'Esperando datos de acceso…';
+    document.getElementById('login-status').classList.remove('is-error');
+}
+
+async function onLoginSuccess(user) {
+    currentUser = user;
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+    document.getElementById('topbar-email').textContent = user.email;
+
+    const displayName = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || user.email.split('@')[0];
+    document.getElementById('greeting-title').textContent = `Bienvenida/o, ${displayName}`;
+
+    await intentarCargarContenidoDesdeSupabase();
+    await cargarProgreso();
+    renderOverview();
+    renderTopics();
+}
+
+/* ============================================================
+   CARGA DE CONTENIDO — intenta traer tópicos/pasos desde Supabase
+   (tablas `onboarding_topics` + `onboarding_steps`, ver
+   SETUP-SUPABASE.md). Si no existen o falla, se usa el arreglo
+   local ONBOARDING_STRUCTURE definido más arriba como respaldo,
+   así la app funciona igual mientras cargás contenido real.
+   ============================================================ */
+async function intentarCargarContenidoDesdeSupabase() {
+    if (DEMO_MODE) return; // en demo siempre se usa ONBOARDING_STRUCTURE local
+    try {
+        const { data: topics, error: topicsErr } = await _supabase
+            .from('onboarding_topics')
+            .select('*')
+            .order('order_index', { ascending: true });
+        if (topicsErr || !topics || !topics.length) return; // se queda con el respaldo local
+
+        const { data: steps, error: stepsErr } = await _supabase
+            .from('onboarding_steps')
+            .select('*')
+            .order('order_index', { ascending: true });
+        if (stepsErr || !steps) return;
+
+        ONBOARDING_STRUCTURE = topics.map(t => ({
+            id: t.id,
+            title: t.title,
+            icon: t.icon || '📘',
+            description: t.description || '',
+            steps: steps.filter(s => s.topic_id === t.id).map(s => {
+                const stepType = s.step_type || 'quiz';
+                return {
+                    id: s.id,
+                    title: s.title,
+                    xp: s.xp || 20,
+                    step_type: stepType,
+                    media: { type: s.media_type || null, url: s.media_url || '' },
+                    content_md: s.content_md || '',
+                    activity: stepType === 'quiz' ? (s.quiz_json || generarActividadPlaceholder(s.title)) : undefined
+                };
+            })
+        }));
+    } catch (err) {
+        console.warn('Usando contenido local — no se pudo leer contenido desde Supabase:', err.message);
+    }
+}
+
+/* ============================================================
+   PROGRESO — tabla `user_progress` (user_id, step_id, completed_at)
+   ============================================================ */
+async function cargarProgreso() {
+    if (DEMO_MODE) {
+        completedSteps = demoCargarProgreso();
+        return;
+    }
+    completedSteps = new Set();
+    try {
+        const { data, error } = await _supabase
+            .from('user_progress')
+            .select('step_id')
+            .eq('user_id', currentUser.id);
+        if (error) {
+            console.warn('No se pudo leer user_progress, revisá el esquema:', error.message);
+            return;
+        }
+        (data || []).forEach(row => completedSteps.add(row.step_id));
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+async function marcarPasoCompletado(stepId) {
+    completedSteps.add(stepId); // optimista: refleja el cambio ya mismo en la UI
+
+    if (DEMO_MODE) {
+        demoGuardarProgreso();
+        return;
+    }
+
+    try {
+        await _supabase.from('user_progress').upsert(
+            { user_id: currentUser.id, step_id: stepId, completed_at: new Date().toISOString() },
+            { onConflict: 'user_id,step_id' }
+        );
+    } catch (err) {
+        console.error('No se pudo guardar el progreso:', err);
+    }
+}
+
+/* ============================================================
+   LÓGICA DE DESBLOQUEO SECUENCIAL
+   ============================================================ */
+function isStepUnlocked(topic, stepIndex) {
+    if (stepIndex === 0) return true;
+    const prevStep = topic.steps[stepIndex - 1];
+    return completedSteps.has(prevStep.id);
+}
+
+function topicProgress(topic) {
+    const done = topic.steps.filter(s => completedSteps.has(s.id)).length;
+    return { done, total: topic.steps.length, pct: Math.round((done / topic.steps.length) * 100) };
+}
+
+function totalXP() {
+    let xp = 0;
+    ONBOARDING_STRUCTURE.forEach(topic => topic.steps.forEach(s => { if (completedSteps.has(s.id)) xp += s.xp; }));
+    return xp;
+}
+
+/* ============================================================
+   RENDER — panel de avance general (niveles por tópico)
+   ============================================================ */
+function renderOverview() {
+    document.getElementById('xp-total').textContent = totalXP();
+    const panel = document.getElementById('overview-panel');
+    panel.innerHTML = ONBOARDING_STRUCTURE.map(topic => {
+        const p = topicProgress(topic);
+        const circumference = 2 * Math.PI * 22;
+        const offset = circumference - (p.pct / 100) * circumference;
+        return `
+        <div class="overview-item">
+            <div class="overview-ring">
+                <svg width="52" height="52" viewBox="0 0 52 52">
+                    <circle class="ring-track" cx="26" cy="26" r="22"></circle>
+                    <circle class="ring-fill" cx="26" cy="26" r="22"
+                        stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"></circle>
+                </svg>
+                <div class="ring-label">${p.pct}%</div>
+            </div>
+            <div class="overview-text">
+                <div class="t-title">${escapeHtml(topic.title)}</div>
+                <div class="t-sub">Nivel ${p.done} de ${p.total}</div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+/* ============================================================
+   RENDER — tarjetas de tópicos
+   ============================================================ */
+function renderTopics() {
+    const grid = document.getElementById('topics-grid');
+    grid.innerHTML = ONBOARDING_STRUCTURE.map((topic, idx) => {
+        const p = topicProgress(topic);
+        const nodes = topic.steps.map((s, i) => {
+            let cls = '';
+            if (completedSteps.has(s.id)) cls = 'is-done';
+            else if (isStepUnlocked(topic, i)) cls = 'is-current';
+            return `<span class="mini-node ${cls}"></span>`;
+        }).join('');
+        return `
+        <div class="topic-card ${activeTopicIndex === idx ? 'is-active' : ''}" onclick="abrirTopico(${idx})">
+            <div class="topic-icon" aria-hidden="true">${topic.icon}</div>
+            <div>
+                <h3>${escapeHtml(topic.title)}</h3>
+                <p class="topic-desc">${escapeHtml(topic.description)}</p>
+            </div>
+            <div class="mini-trail">${nodes}</div>
+            <div class="topic-card-footer">
+                <span>${p.done}/${p.total} pasos</span>
+                <span class="${p.done === p.total ? 'badge-final' : ''}">${p.done === p.total ? '🏆 Completo' : 'Ver sendero →'}</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+/* ============================================================
+   RENDER — sendero de un tópico (5 nodos + panel del paso activo)
+   ============================================================ */
+function abrirTopico(idx) {
+    activeTopicIndex = idx;
+    renderTopics();
+    const topic = ONBOARDING_STRUCTURE[idx];
+    const view = document.getElementById('trail-view');
+    view.classList.remove('hidden');
+
+    // Paso activo por defecto: el primero no completado, o el último si ya está todo hecho
+    let defaultStepIndex = topic.steps.findIndex((s, i) => isStepUnlocked(topic, i) && !completedSteps.has(s.id));
+    if (defaultStepIndex === -1) defaultStepIndex = topic.steps.length - 1;
+
+    renderTrail(topic, defaultStepIndex);
+    view.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderTrail(topic, selectedIndex) {
+    const view = document.getElementById('trail-view');
+
+    const nodesHtml = topic.steps.map((step, i) => {
+        const unlocked = isStepUnlocked(topic, i);
+        const done = completedSteps.has(step.id);
+        let circleClass = '';
+        if (done) circleClass = 'is-done';
+        else if (i === selectedIndex && unlocked) circleClass = 'is-current';
+
+        const connector = i < topic.steps.length - 1
+            ? `<span class="trail-connector ${completedSteps.has(step.id) ? 'is-filled' : ''}"></span>`
+            : '';
+
+        return `
+        <button class="trail-node-btn" ${unlocked ? '' : 'disabled'} onclick="seleccionarPaso(${topic.steps.indexOf(step)})" aria-label="${escapeHtml(step.title)}">
+            <span class="node-circle ${circleClass}">${done ? '✓' : (unlocked ? (i+1) : '🔒')}</span>
+            <span class="node-label">${escapeHtml(step.title)}</span>
+        </button>
+        ${connector}`;
+    }).join('');
+
+    const step = topic.steps[selectedIndex];
+    const unlocked = isStepUnlocked(topic, selectedIndex);
+    const done = completedSteps.has(step.id);
+
+    view.innerHTML = `
+        <div class="trail-header">
+            <div>
+                <button class="back-link" onclick="cerrarTopico()">← Volver a los tópicos</button>
+                <h2>${escapeHtml(topic.title)}</h2>
+            </div>
+        </div>
+        <div class="trail-path-wrap"><div class="trail-path">${nodesHtml}</div></div>
+        <p class="trail-scroll-hint">→ Deslizá para ver los pasos siguientes</p>
+        <div class="step-panel" id="step-panel"></div>
+    `;
+
+    // Pista de scroll horizontal: solo se muestra si el sendero no entra
+    // completo en el ancho visible (ver .trail-scroll-hint más arriba).
+    const trailWrap = view.querySelector('.trail-path-wrap');
+    if (trailWrap.scrollWidth > trailWrap.clientWidth) {
+        trailWrap.classList.add('is-scrollable');
+    }
+
+    renderStepPanel(topic, step, selectedIndex, unlocked, done);
+    window._activeTopicRef = topic;
+}
+
+function seleccionarPaso(stepIndexGlobal) {
+    const topic = ONBOARDING_STRUCTURE[activeTopicIndex];
+    renderTrail(topic, stepIndexGlobal);
+}
+
+function cerrarTopico() {
+    activeTopicIndex = null;
+    document.getElementById('trail-view').classList.add('hidden');
+    renderTopics();
+}
+
+function renderStepPanel(topic, step, stepIndex, unlocked, done) {
+    const panel = document.getElementById('step-panel');
+
+    if (!unlocked) {
+        panel.innerHTML = `
+            <div class="locked-note">
+                🔒 Completá el paso anterior para destrabar “${escapeHtml(step.title)}”.
+            </div>`;
+        return;
+    }
+
+    const mdHtml = (typeof marked !== 'undefined' && step.content_md)
+        ? marked.parse(step.content_md)
+        : `<p>${escapeHtml(step.content_md || '')}</p>`;
+
+    const stepType = step.step_type || 'quiz';
+    const accionHtml = done
+        ? ''
+        : (stepType === 'info' ? renderAccionInfo(topic, step) : renderActivity(topic, step));
+
+    panel.innerHTML = `
+        <div class="step-kicker">Paso ${stepIndex + 1} de ${topic.steps.length}</div>
+        <h3>${escapeHtml(step.title)}</h3>
+        <div class="media-slot" id="media-slot"></div>
+        <div class="step-content-md">${mdHtml}</div>
+        <div class="step-footer">
+            <span class="xp-note">⭐ ${step.xp} XP al completar</span>
+            ${done ? `<div class="completion-banner"><span class="trophy">🏅</span> ¡Paso completado!</div>` : ''}
+        </div>
+        ${accionHtml}
+    `;
+
+    document.getElementById('media-slot').innerHTML = renderMedia(step.media);
+}
+
+/* ============================================================
+   ACTIVIDAD DE EVALUACIÓN — mecanismo de avance automático.
+   El paso se completa solo si el usuario responde correctamente
+   (según `passing_score`); no hay ningún botón de "marcar como
+   completado" manual. Pensado para reemplazarse por cuestionarios
+   reales más adelante, sin tocar la lógica de desbloqueo.
+   ============================================================ */
+function renderActivity(topic, step) {
+    const activity = step.activity;
+    if (!activity || activity.type !== 'quiz' || !activity.questions?.length) {
+        return `<div class="locked-note">⚠️ Este paso todavía no tiene una actividad de evaluación cargada.</div>`;
+    }
+
+    const saved = quizAnswers[step.id] || {};
+    const questionsHtml = activity.questions.map((q, qi) => {
+        const optionsHtml = q.options.map((opt, oi) => `
+            <label class="quiz-option">
+                <input type="radio" name="quiz-${step.id}-${q.id}" value="${oi}"
+                    ${saved[q.id] === oi ? 'checked' : ''}
+                    onchange="registrarRespuestaQuiz('${step.id}','${q.id}',${oi})">
+                <span>${escapeHtml(opt)}</span>
+            </label>`).join('');
+        return `
+            <div class="quiz-question">
+                <p class="quiz-question-text">${qi + 1}. ${escapeHtml(q.text)}</p>
+                <div class="quiz-options">${optionsHtml}</div>
+            </div>`;
+    }).join('');
+
+    return `
+        <div class="activity-block">
+            <div class="activity-kicker">📋 Actividad de repaso</div>
+            <p class="activity-hint">Respondé correctamente para desbloquear automáticamente el siguiente paso.</p>
+            ${questionsHtml}
+            <button class="btn btn-primary" id="btn-verificar-quiz" style="width:auto; padding:12px 22px;" onclick="verificarQuiz('${topic.id}','${step.id}')">Verificar respuestas</button>
+            <div class="quiz-feedback" id="quiz-feedback"></div>
+        </div>`;
+}
+
+function registrarRespuestaQuiz(stepId, questionId, optionIndex) {
+    quizAnswers[stepId] = quizAnswers[stepId] || {};
+    quizAnswers[stepId][questionId] = optionIndex;
+}
+
+async function verificarQuiz(topicId, stepId) {
+    const topic = ONBOARDING_STRUCTURE.find(t => t.id === topicId);
+    const step = topic.steps.find(s => s.id === stepId);
+    const answers = quizAnswers[stepId] || {};
+    const feedback = document.getElementById('quiz-feedback');
+    const total = step.activity.questions.length;
+
+    const respondidas = step.activity.questions.filter(q => answers[q.id] !== undefined).length;
+    if (respondidas < total) {
+        feedback.className = 'quiz-feedback is-warning';
+        feedback.textContent = 'Respondé todas las preguntas antes de verificar.';
+        return;
+    }
+
+    const correctas = step.activity.questions.filter(q => answers[q.id] === q.correct_index).length;
+    const passingScore = activity_passing_score(step);
+
+    if (correctas >= passingScore) {
+        feedback.className = 'quiz-feedback is-success';
+        feedback.textContent = `¡Correcto! ${correctas}/${total}. Guardando avance…`;
+
+        const btn = document.getElementById('btn-verificar-quiz');
+        setBtnLoading(btn, true, 'Guardando…', 'Verificar respuestas');
+        await marcarPasoCompletado(stepId);
+
+        renderOverview();
+        renderTopics();
+        const stepIndex = topic.steps.findIndex(s => s.id === stepId);
+        renderTrail(topic, stepIndex); // re-renderiza; el siguiente nodo queda desbloqueado
+    } else {
+        feedback.className = 'quiz-feedback is-error';
+        feedback.textContent = `Obtuviste ${correctas}/${total}. Revisá tus respuestas e intentá de nuevo.`;
+    }
+}
+
+function activity_passing_score(step) {
+    return step.activity.passing_score || step.activity.questions.length;
+}
+
+/* ============================================================
+   PASO INFORMATIVO (step_type: 'info') — mecanismo de avance manual.
+   No hay quiz: el paso se completa con un botón simple una vez
+   leído el contenido. Pensado para material que cambia cada ciclo
+   lectivo (novedades, fechas importantes) donde evaluar con
+   preguntas no tiene sentido.
+   ============================================================ */
+function renderAccionInfo(topic, step) {
+    return `
+        <button class="btn btn-primary" id="btn-marcar-leido" style="width:auto; padding:12px 22px;" onclick="marcarPasoLeido('${topic.id}','${step.id}')">Marcar como leído</button>`;
+}
+
+async function marcarPasoLeido(topicId, stepId) {
+    const topic = ONBOARDING_STRUCTURE.find(t => t.id === topicId);
+    const btn = document.getElementById('btn-marcar-leido');
+    setBtnLoading(btn, true, 'Guardando…', 'Marcar como leído');
+    await marcarPasoCompletado(stepId);
+
+    renderOverview();
+    renderTopics();
+    const stepIndex = topic.steps.findIndex(s => s.id === stepId);
+    renderTrail(topic, stepIndex); // re-renderiza; el siguiente nodo queda desbloqueado
+}
+
+/* ============================================================
+   RENDERIZADOR DE MEDIOS — preparado para múltiples plataformas
+   Soporta: YouTube, Vimeo, Google Drive, video/audio directo,
+   imagen, o cualquier iframe embebible genérico.
+   Solo hace falta completar `media.url` en el contenido; el tipo
+   de embed se resuelve automáticamente acá.
+   ============================================================ */
+function extraerYoutubeId(url) {
+    const m = url.match(/(?:youtu\.be\/|v=|embed\/)([a-zA-Z0-9_-]{6,})/);
+    return m ? m[1] : null;
+}
+function extraerVimeoId(url) {
+    const m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    return m ? m[1] : null;
+}
+function extraerDriveId(url) {
+    const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    return m ? m[1] : null;
+}
+
+function renderMedia(media) {
+    if (!media || !media.type || !media.url) {
+        return '';
+    }
+
+    switch (media.type) {
+        case 'youtube': {
+            const id = extraerYoutubeId(media.url);
+            if (!id) return mediaError();
+            return `<iframe src="https://www.youtube-nocookie.com/embed/${id}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+        }
+        case 'vimeo': {
+            const id = extraerVimeoId(media.url);
+            if (!id) return mediaError();
+            return `<iframe src="https://player.vimeo.com/video/${id}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+        }
+        case 'drive': {
+            const id = extraerDriveId(media.url);
+            if (!id) return mediaError();
+            return `<iframe src="https://drive.google.com/file/d/${id}/preview" allow="autoplay" loading="lazy"></iframe>`;
+        }
+        case 'video':
+            return `<video controls preload="metadata" src="${escapeHtml(media.url)}"></video>`;
+        case 'audio':
+            return `<audio controls preload="metadata" src="${escapeHtml(media.url)}"></audio>`;
+        case 'image':
+            return `<img src="${escapeHtml(media.url)}" alt="Recurso visual del paso" loading="lazy">`;
+        case 'iframe':
+            return `<iframe src="${escapeHtml(media.url)}" loading="lazy"></iframe>`;
+        default:
+            return `<div class="media-slot is-empty">Tipo de recurso no reconocido: ${escapeHtml(media.type)}.</div>`;
+    }
+}
+function mediaError() {
+    return `<div class="media-slot is-empty">No se pudo interpretar el link cargado para este recurso.</div>`;
+}
+
+/* ============================================================
+   SESIÓN PERSISTENTE AL RECARGAR
+   ============================================================ */
+(async function initSession() {
+    if (DEMO_MODE) return; // en modo demo no se persiste sesión de Supabase
+    if (!SUPABASE_CONFIGURADO) {
+        const status = document.getElementById('login-status');
+        status.classList.add('is-error');
+        status.textContent = 'Faltan configurar SUPABASE_URL y SUPABASE_KEY en el archivo (buscá esas líneas cerca del inicio del <script>). Hasta que las completes, el login no va a poder conectarse.';
+        return;
+    }
+    const { data: { session } } = await _supabase.auth.getSession();
+    if (session && session.user) {
+        await onLoginSuccess(session.user);
+    }
+})();
+
+if (!DEMO_MODE && SUPABASE_CONFIGURADO) {
+    _supabase.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_OUT') {
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colegio Modelo · Portal de familias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────
+   ANDAMIO · PORTAL DE FAMILIAS
+   Vitrina institucional + área privada.
+   Editar CONFIG y DATOS al pie del archivo.
+   ───────────────────────────────────────────── */
+:root{
+  --noche:#14203A;
+  --noche-2:#1E2E4D;
+  --papel:#F5F4EF;
+  --papel-2:#FFFFFF;
+  --piedra:#E3E1D8;
+  --piedra-2:#EFEDE6;
+  --tinta:#1A1D22;
+  --tinta-2:#565C66;
+  --tinta-3:#8A8F98;
+  --oro:#AD8339;
+  --ladrillo:#8C3B36;
+  --salvia:#4A6B58;
+  --ancho:1160px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--papel);color:var(--tinta);
+  font-family:'Karla',system-ui,sans-serif;font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.serif{font-family:'Newsreader',Georgia,serif;font-weight:400;line-height:1.14;letter-spacing:-.01em}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2.5px solid var(--oro);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.envoltura{max-width:var(--ancho);margin:0 auto;padding:0 30px}
+
+/* ── Cabecera ───────────────────────────────── */
+.tira{background:var(--noche);color:rgba(245,244,239,.72);font-size:13.5px}
+.tira .envoltura{display:flex;justify-content:space-between;align-items:center;padding-top:7px;padding-bottom:7px;gap:16px}
+.tira b{color:#fff;font-weight:500}
+
+.tope{position:sticky;top:0;z-index:40;background:var(--papel);border-bottom:1px solid var(--piedra)}
+.tope .envoltura{display:flex;align-items:center;gap:26px;padding-top:15px;padding-bottom:15px}
+.escudo{display:flex;align-items:center;gap:12px}
+.escudo svg{flex:0 0 38px}
+.escudo b{font-family:'Newsreader';font-size:20px;font-weight:500;display:block;line-height:1.1}
+.escudo span{font-size:11.5px;color:var(--tinta-3);letter-spacing:.14em;display:block}
+.menu{display:flex;gap:4px;margin-left:auto}
+.menu button{padding:8px 13px;border-radius:8px;font-size:15px;color:var(--tinta-2);font-weight:500}
+.menu button:hover{background:var(--piedra-2);color:var(--tinta)}
+.menu button.on{color:var(--noche);background:var(--piedra-2)}
+.entrar{background:var(--noche);color:#fff;padding:9px 18px;border-radius:8px;font-size:14.5px;font-weight:600}
+.entrar:hover{background:var(--noche-2)}
+.hamburguesa{display:none}
+
+/* ── Portada ────────────────────────────────── */
+.portada{background:var(--noche);color:var(--papel);padding:64px 0 0;position:relative;overflow:hidden}
+.portada::before{content:"";position:absolute;right:-120px;top:-120px;width:460px;height:460px;
+  border:1px solid rgba(245,244,239,.1);border-radius:50%}
+.portada::after{content:"";position:absolute;right:-40px;top:40px;width:300px;height:300px;
+  border:1px solid rgba(245,244,239,.08);border-radius:50%}
+.portada .envoltura{position:relative;z-index:1}
+.lema{font-size:13px;letter-spacing:.2em;color:var(--oro);margin-bottom:18px}
+.portada h1{font-size:clamp(38px,5.6vw,68px);max-width:16ch;font-weight:400}
+.portada h1 em{font-style:italic;color:#E8DCC0}
+.portada .bajada{max-width:52ch;color:rgba(245,244,239,.76);margin-top:20px;font-size:17.5px;line-height:1.65}
+
+/* cinta del ciclo lectivo */
+.ciclo{margin-top:52px;padding-bottom:38px}
+.ciclo-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.ciclo-top b{font-family:'Newsreader';font-size:21px;font-weight:500}
+.ciclo-top span{font-size:14px;color:rgba(245,244,239,.6)}
+.pista{position:relative;height:56px}
+.trimestres{display:flex;gap:4px;height:34px}
+.trim{flex:1;border-radius:6px;background:rgba(245,244,239,.11);position:relative;
+  display:flex;align-items:center;padding:0 13px;font-size:13.5px;color:rgba(245,244,239,.66)}
+.trim.activo{background:rgba(173,131,57,.28);color:#F0E2C4}
+.trim.pasado{background:rgba(245,244,239,.06);color:rgba(245,244,239,.4)}
+.marca-hoy{position:absolute;top:-6px;bottom:16px;width:2px;background:var(--oro)}
+.marca-hoy span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);
+  font-size:11.5px;color:var(--oro);white-space:nowrap;letter-spacing:.06em}
+.meses{display:flex;justify-content:space-between;margin-top:9px;font-size:11.5px;
+  color:rgba(245,244,239,.42);letter-spacing:.05em}
+
+/* ── Secciones ──────────────────────────────── */
+.seccion{padding:66px 0;border-top:1px solid var(--piedra)}
+.seccion:first-of-type{border-top:none}
+.titulo-seccion{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:34px;flex-wrap:wrap}
+.titulo-seccion h2{font-size:34px}
+.titulo-seccion p{color:var(--tinta-2);max-width:44ch;font-size:15.5px}
+
+/* ── Calendario ─────────────────────────────── */
+.calendario{display:grid;grid-template-columns:1.35fr 1fr;gap:44px;align-items:start}
+.mes-tope{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.mes-tope h3{font-size:25px;flex:1;text-transform:capitalize}
+.mes-tope button{width:34px;height:34px;border-radius:9px;border:1px solid var(--piedra);
+  display:grid;place-items:center;color:var(--tinta-2);background:var(--papel-2)}
+.mes-tope button:hover{border-color:var(--tinta-3);color:var(--tinta)}
+.grilla{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{text-align:center;font-size:11.5px;color:var(--tinta-3);letter-spacing:.09em;padding-bottom:7px}
+.dia{aspect-ratio:1;border-radius:11px;background:var(--papel-2);border:1px solid var(--piedra-2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-size:15px;color:var(--tinta-2);position:relative;transition:border-color .15s}
+.dia.vacio{background:transparent;border-color:transparent}
+.dia.finde{background:transparent;color:var(--tinta-3)}
+.dia.con-evento{cursor:pointer;color:var(--tinta);font-weight:600}
+.dia.con-evento:hover{border-color:var(--noche)}
+.dia.hoy{background:var(--noche);color:#fff;border-color:var(--noche)}
+.puntos{display:flex;gap:3px;height:5px}
+.puntos i{width:5px;height:5px;border-radius:50%}
+.dia.hoy .puntos i{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+
+.agenda h4{font-family:'Newsreader';font-size:19px;font-weight:500;margin-bottom:4px}
+.agenda .pie{font-size:14px;color:var(--tinta-3);margin-bottom:18px}
+.evento{display:flex;gap:16px;padding:15px 0;border-top:1px solid var(--piedra)}
+.evento:first-of-type{border-top:none;padding-top:4px}
+.evento .f{flex:0 0 46px;text-align:center}
+.evento .f b{display:block;font-family:'Newsreader';font-size:22px;font-weight:500;line-height:1}
+.evento .f span{font-size:11px;color:var(--tinta-3);letter-spacing:.08em}
+.evento .d b{display:block;font-size:15.5px;font-weight:600;line-height:1.35}
+.evento .d small{color:var(--tinta-2);font-size:14px}
+.etiqueta{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tinta-2);margin-top:4px}
+.etiqueta i{width:7px;height:7px;border-radius:50%}
+.referencias{display:flex;gap:16px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid var(--piedra);
+  font-size:13px;color:var(--tinta-2)}
+.referencias span{display:inline-flex;align-items:center;gap:7px}
+.referencias i{width:8px;height:8px;border-radius:50%}
+
+/* ── Novedades ──────────────────────────────── */
+.novedades{display:grid;grid-template-columns:1.5fr 1fr;gap:46px;align-items:start}
+.nota-principal .foto{height:290px;border-radius:14px;background:var(--noche);position:relative;overflow:hidden;margin-bottom:20px}
+.nota-principal .foto::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 30%,rgba(173,131,57,.5),transparent 60%)}
+.nota-principal h3{font-size:31px;max-width:20ch;margin-bottom:10px}
+.nota-principal p{color:var(--tinta-2);max-width:56ch}
+.firma{font-size:13.5px;color:var(--tinta-3);margin-top:12px}
+.nota-lateral{padding:19px 0;border-top:1px solid var(--piedra)}
+.nota-lateral:first-child{border-top:none;padding-top:0}
+.nota-lateral h3{font-size:20px;margin-bottom:6px}
+.nota-lateral p{font-size:14.5px;color:var(--tinta-2)}
+.leer{font-size:14px;color:var(--noche);font-weight:600;border-bottom:1.5px solid var(--oro);padding-bottom:1px;display:inline-block;margin-top:11px}
+
+/* ── Niveles ────────────────────────────────── */
+.nivel{display:grid;grid-template-columns:200px 1fr 260px;gap:36px;padding:32px 0;border-top:1px solid var(--piedra);align-items:start}
+.nivel:first-of-type{border-top:none}
+.nivel h3{font-size:27px}
+.nivel .anios{font-size:14px;color:var(--tinta-3);margin-top:4px}
+.nivel p{color:var(--tinta-2);font-size:15.5px}
+.nivel .datos{border-left:2px solid var(--oro);padding-left:18px}
+.nivel .datos div{margin-bottom:11px}
+.nivel .datos b{display:block;font-family:'Newsreader';font-size:19px;font-weight:500}
+.nivel .datos span{font-size:13.5px;color:var(--tinta-3)}
+
+/* ── Comunidad ──────────────────────────────── */
+.proyectos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px;background:var(--piedra)}
+.proyecto{background:var(--papel);padding:26px 24px}
+.proyecto b{font-family:'Newsreader';font-size:20px;font-weight:500;display:block;margin-bottom:7px}
+.proyecto p{font-size:14.5px;color:var(--tinta-2)}
+.cifras{display:flex;gap:52px;flex-wrap:wrap;margin-top:40px}
+.cifra b{display:block;font-family:'Newsreader';font-size:46px;font-weight:400;line-height:1;color:var(--noche)}
+.cifra span{font-size:14px;color:var(--tinta-2)}
+
+/* ── Admisión ───────────────────────────────── */
+.admision{background:var(--noche);color:var(--papel);border-radius:18px;padding:48px 46px;
+  display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:center}
+.admision h2{font-size:34px;color:#fff;max-width:16ch}
+.admision p{color:rgba(245,244,239,.74);margin-top:12px;max-width:46ch}
+.pasos div{display:flex;gap:14px;padding:11px 0;border-top:1px solid rgba(245,244,239,.14);font-size:14.5px}
+.pasos div:first-child{border-top:none}
+.pasos b{color:var(--oro);font-family:'Newsreader';font-size:17px;flex:0 0 22px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 22px;border-radius:9px;font-size:15px;font-weight:600}
+.btn-oro{background:var(--oro);color:#20180A}
+.btn-oro:hover{background:#C29949}
+.btn-linea{border:1px solid var(--piedra);color:var(--tinta);background:var(--papel-2)}
+.btn-linea:hover{border-color:var(--tinta-3)}
+.btn-noche{background:var(--noche);color:#fff}
+.btn-noche:hover{background:var(--noche-2)}
+.acciones{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+
+/* ── Pie ────────────────────────────────────── */
+.pie{background:var(--noche);color:rgba(245,244,239,.7);padding:52px 0 30px;margin-top:70px}
+.pie-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:34px}
+.pie h4{font-family:'Karla';font-size:12.5px;letter-spacing:.14em;color:var(--oro);margin-bottom:13px;font-weight:600}
+.pie a,.pie p{display:block;font-size:14.5px;margin-bottom:7px}
+.pie a:hover{color:#fff}
+.pie .marca b{font-family:'Newsreader';font-size:22px;color:#fff;display:block;margin-bottom:8px;font-weight:500}
+.pie-abajo{border-top:1px solid rgba(245,244,239,.14);margin-top:36px;padding-top:18px;font-size:13px;
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:rgba(245,244,239,.5)}
+
+/* ── Área privada ───────────────────────────── */
+.barra-familia{background:var(--noche-2);color:#fff}
+.barra-familia .envoltura{display:flex;align-items:center;gap:20px;padding-top:11px;padding-bottom:11px;flex-wrap:wrap}
+.barra-familia b{font-size:15px;font-weight:600}
+.barra-familia .hijos{display:flex;gap:6px;margin-left:auto}
+.barra-familia .hijos button{padding:6px 14px;border-radius:20px;font-size:13.5px;
+  background:rgba(255,255,255,.11);color:rgba(255,255,255,.75)}
+.barra-familia .hijos button.on{background:var(--papel);color:var(--noche);font-weight:600}
+.salir{font-size:13.5px;color:rgba(255,255,255,.65);border-bottom:1px solid rgba(255,255,255,.3)}
+
+.panel-familia{display:grid;grid-template-columns:1fr 330px;gap:40px;align-items:start;padding:44px 0 20px}
+.bloque{background:var(--papel-2);border:1px solid var(--piedra-2);border-radius:15px;padding:24px 26px;margin-bottom:18px}
+.bloque h3{font-size:22px;margin-bottom:3px}
+.bloque .sub{font-size:14px;color:var(--tinta-3);margin-bottom:18px}
+.circular{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--piedra-2);align-items:flex-start}
+.circular:first-of-type{border-top:none;padding-top:0}
+.circular .cuerpo{flex:1;min-width:0}
+.circular .cuerpo b{display:block;font-size:16px;font-weight:600}
+.circular .cuerpo p{font-size:14.5px;color:var(--tinta-2);margin-top:3px}
+.circular .cuerpo small{font-size:13px;color:var(--tinta-3)}
+.sello{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;
+  padding:5px 12px;border-radius:20px;white-space:nowrap}
+.sello.leido{background:var(--piedra-2);color:var(--tinta-2)}
+.sello.hecho{background:rgba(74,107,88,.14);color:var(--salvia)}
+.sello.pide{background:rgba(140,59,54,.11);color:var(--ladrillo)}
+.materia-fila{display:flex;align-items:center;gap:16px;padding:13px 0;border-top:1px solid var(--piedra-2)}
+.materia-fila:first-of-type{border-top:none}
+.materia-fila .n{flex:1;font-size:15px}
+.materia-fila .barra{width:120px;height:6px;background:var(--piedra-2);border-radius:6px;overflow:hidden}
+.materia-fila .barra i{display:block;height:100%;border-radius:6px;background:var(--noche)}
+.materia-fila .v{font-family:'Newsreader';font-size:19px;width:34px;text-align:right}
+.dato-fuerte{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.dato-fuerte b{font-family:'Newsreader';font-size:40px;font-weight:400;line-height:1}
+.dato-fuerte span{font-size:14px;color:var(--tinta-2)}
+
+/* ── Modal ──────────────────────────────────── */
+.telon{position:fixed;inset:0;background:rgba(20,32,58,.5);backdrop-filter:blur(3px);
+  display:grid;place-items:center;padding:20px;z-index:60}
+.modal{background:var(--papel);border-radius:16px;padding:34px 34px 30px;width:min(440px,100%);
+  max-height:88dvh;overflow:auto;animation:sube .22s cubic-bezier(.2,.7,.3,1)}
+@keyframes sube{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.modal h2{font-size:26px;margin-bottom:6px}
+.modal .sub{color:var(--tinta-2);font-size:14.5px;margin-bottom:22px}
+.campo{margin-bottom:14px}
+.campo label{display:block;font-size:13.5px;color:var(--tinta-2);margin-bottom:6px;font-weight:500}
+.campo input{width:100%;padding:12px 14px;border:1px solid var(--piedra);border-radius:9px;
+  background:var(--papel-2);font-size:15px}
+.ayuda{font-size:13px;color:var(--tinta-3);margin-top:16px;text-align:center}
+
+.tostada{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;
+  background:var(--noche);color:#fff;padding:13px 22px;border-radius:11px;font-size:14.5px;
+  box-shadow:0 18px 44px -14px rgba(20,32,58,.6);animation:sube .2s ease}
+
+/* ── Responsive ─────────────────────────────── */
+@media (max-width:960px){
+  .calendario,.novedades,.panel-familia,.admision{grid-template-columns:1fr}
+  .nivel{grid-template-columns:1fr;gap:16px}
+  .pie-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  .envoltura{padding:0 20px}
+  .menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--papel);
+    border-bottom:1px solid var(--piedra);flex-direction:column;padding:10px 16px 16px;gap:2px}
+  .menu.abierto{display:flex}
+  .menu button{text-align:left;padding:11px 12px}
+  .tope .envoltura{position:relative}
+  .hamburguesa{display:grid;place-items:center;width:40px;height:40px;border-radius:9px;
+    border:1px solid var(--piedra);margin-left:auto}
+  .entrar{padding:9px 14px;font-size:14px}
+  .escudo span{display:none}
+  .seccion{padding:46px 0}
+  .titulo-seccion h2{font-size:27px}
+  .nota-principal h3{font-size:25px}
+  .admision{padding:32px 26px}
+  .cifras{gap:30px}
+  .tira .envoltura{font-size:12.5px}
+  .pie-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="tira"><div class="envoltura">
+  <span id="tira-ciclo">Ciclo lectivo 2026</span>
+  <span id="tira-aviso"></span>
+</div></div>
+
+<header class="tope"><div class="envoltura">
+  <div class="escudo">
+    <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+      <circle cx="19" cy="19" r="18" stroke="#14203A" stroke-width="1.4"/>
+      <circle cx="19" cy="19" r="14" stroke="#AD8339" stroke-width=".9"/>
+      <path d="M12 24V14.5c0-.8.7-1.5 1.5-1.5H19v11h-5.5c-.8 0-1.5-.7-1.5-1.5Z" fill="#14203A"/>
+      <path d="M26 24V14.5c0-.8-.7-1.5-1.5-1.5H19v11h5.5c.8 0 1.5-.7 1.5-1.5Z" fill="#AD8339"/>
+    </svg>
+    <div>
+      <b id="marca-nombre">Colegio Modelo</b>
+      <span id="marca-lema">FUNDADO EN 1953</span>
+    </div>
+  </div>
+  <button class="hamburguesa" id="hamburguesa" aria-label="Abrir menú">
+    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav class="menu" id="menu"></nav>
+  <button class="entrar" id="btn-acceso">Ingresar</button>
+</div></header>
+
+<main id="cuerpo"></main>
+<div id="capa"></div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CONFIGURACIÓN · editar por colegio
+   ═══════════════════════════════════════════════ */
+const CONFIG = {
+  NOMBRE:"Colegio Modelo",
+  LEMA:"FUNDADO EN 1953",
+  FRASE:"Educación bilingüe",
+  CICLO:new Date().getFullYear(),
+  DIRECCION:"Av. de los Constituyentes 1450, Campana, Buenos Aires",
+  TEL:"(03489) 44-2100",
+  MAIL:"contacto@colegiomodelo.edu.ar"
+};
+
+/* ═══════════════════════════════════════════════
+   DATOS DE DEMO
+   ═══════════════════════════════════════════════ */
+const TIPOS = {
+  academico:{ rot:"Académico", color:"#14203A" },
+  institucional:{ rot:"Institucional", color:"#AD8339" },
+  familias:{ rot:"Para familias", color:"#4A6B58" },
+  receso:{ rot:"Sin clases", color:"#8C3B36" }
+};
+
+const hoy = new Date();
+const enDias = n => { const d = new Date(hoy); d.setDate(d.getDate()+n); return d; };
+
+const EVENTOS = [
+  { d:enDias(-11), t:"Inicio del segundo trimestre", tipo:"academico", nota:"Todos los niveles" },
+  { d:enDias(-4),  t:"Reunión de padres · Primaria", tipo:"familias", nota:"19:00, SUM" },
+  { d:enDias(0),   t:"Feria de ciencias", tipo:"institucional", nota:"Abierta a las familias, de 14 a 18" },
+  { d:enDias(0),   t:"Entrega de informes · Inicial", tipo:"academico", nota:"Por el portal" },
+  { d:enDias(2),   t:"Salida educativa · 5.º Primaria", tipo:"academico", nota:"Museo de Ciencias Naturales" },
+  { d:enDias(5),   t:"Jornada institucional docente", tipo:"receso", nota:"No hay clases" },
+  { d:enDias(8),   t:"Torneo intercolegial de vóley", tipo:"institucional", nota:"Categorías sub-14 y sub-17" },
+  { d:enDias(12),  t:"Entrevistas con tutores · Secundaria", tipo:"familias", nota:"Con turno previo" },
+  { d:enDias(16),  t:"Muestra anual de Artes", tipo:"institucional", nota:"18:30, Hall central" },
+  { d:enDias(21),  t:"Exámenes integradores", tipo:"academico", nota:"Secundaria, ciclo superior" },
+  { d:enDias(26),  t:"Acto del Día de la Tradición", tipo:"institucional", nota:"10:00, patio cubierto" }
+];
+
+const NOVEDADES = [
+  { t:"La huerta escolar cerró su tercer año con 240 kilos de producción",
+    r:"Lo que empezó como un cantero de perejil en el patio de Inicial es hoy un espacio curricular que atraviesa los tres niveles. Este año, además, la producción alcanzó para abastecer al comedor durante los meses de primavera.",
+    f:"Equipo de Gestión Ambiental · Hace 3 días" },
+  { t:"Nuestros alumnos rindieron los exámenes internacionales de Cambridge",
+    r:"Ciento doce estudiantes de Secundaria rindieron en junio. Los resultados llegan en septiembre.",
+    f:"Departamento de Inglés" },
+  { t:"Nueva biblioteca de literatura infantil en Inicial",
+    r:"Trescientos títulos donados por la comunidad de familias, ya catalogados y en préstamo.",
+    f:"Biblioteca" },
+  { t:"Se abrió la inscripción a los talleres de contraturno",
+    r:"Ajedrez, robótica, coro y huerta. Cupos limitados por sala.",
+    f:"Coordinación" }
+];
+
+const NIVELES = [
+  { n:"Nivel Inicial", a:"Salas de 3, 4 y 5 años", horario:"8:15 a 12:15",
+    p:"El juego como forma de conocer. En Inicial el bilingüismo aparece por inmersión: canciones, rutinas y relatos en inglés desde sala de 3, sin clases de idioma separadas del resto del día.",
+    d:[["3 salas","por edad"],["22","alumnos por sala"],["Jornada simple","con extensión opcional"]] },
+  { n:"Nivel Primario", a:"1.º a 6.º grado", horario:"8:00 a 15:30",
+    p:"Jornada extendida con inglés todos los días. El trabajo por proyectos organiza buena parte del año: cada grado sostiene una pregunta que atraviesa varias áreas y se cierra con una producción que se muestra a la comunidad.",
+    d:[["Jornada completa","con almuerzo en el colegio"],["2 divisiones","por grado"],["Cambridge","desde 4.º grado"]] },
+  { n:"Nivel Secundario", a:"1.º a 6.º año", horario:"7:45 a 15:30",
+    p:"Dos orientaciones en el ciclo superior: Ciencias Sociales y Ciencias Naturales. Los últimos dos años incluyen un proyecto de investigación propio y prácticas educativas fuera del colegio.",
+    d:[["2 orientaciones","en ciclo superior"],["Bachillerato","con título bilingüe"],["Prácticas","en 5.º y 6.º año"]] }
+];
+
+const PROYECTOS = [
+  ["Huerta agroecológica","Un espacio curricular que atraviesa los tres niveles, con producción propia para el comedor."],
+  ["Coro y orquesta","Ensayos semanales de contraturno y dos presentaciones abiertas por año."],
+  ["Robótica","Equipos de Primaria y Secundaria que compiten en la liga provincial."],
+  ["Voluntariado","Proyectos de acompañamiento escolar con instituciones del barrio."]
+];
+
+const CIFRAS = [["1953","Año de fundación"],["684","Alumnos"],["3","Niveles"],["71","Docentes"]];
+
+/* familia demo */
+const FAMILIA = {
+  apellido:"Familia Miranda",
+  hijos:[
+    { id:"h1", nombre:"Sofía", curso:"5.º B · Secundaria", asistencia:96, promedio:8.4,
+      materias:[["English Literature",9.1],["Matemática",7.8],["Historia",8.6],["Biología",7.9],["Artes Visuales",9.4]] },
+    { id:"h2", nombre:"Bautista", curso:"3.º A · Primaria", asistencia:92, promedio:8.9,
+      materias:[["Prácticas del Lenguaje",9.2],["Matemática",8.4],["English",9.0],["Ciencias Naturales",8.8],["Educación Física",9.5]] }
+  ]
+};
+
+let CIRCULARES = [
+  { id:"c1", t:"Salida educativa al Museo de Ciencias Naturales",
+    r:"5.º B viaja el jueves. La autorización en papel se entrega firmada en Preceptoría hasta el miércoles.",
+    hijo:"h1", cuando:"Hace 2 horas", pide:"confirmar", estado:"nuevo" },
+  { id:"c2", t:"Reunión de padres de 3.º A",
+    r:"Martes 19:00 en el SUM. Se comparte el estado del proyecto anual y el cronograma del trimestre.",
+    hijo:"h2", cuando:"Ayer", pide:"confirmar", estado:"nuevo" },
+  { id:"c3", t:"Cambio de horario del taller de robótica",
+    r:"Pasa de los jueves a los miércoles, mismo horario, a partir de la semana próxima.",
+    hijo:"h1", cuando:"Hace 3 días", pide:null, estado:"leido" },
+  { id:"c4", t:"Cronograma de exámenes integradores",
+    r:"Publicado el cronograma completo de las mesas de noviembre para el ciclo superior.",
+    hijo:"h1", cuando:"Hace 5 días", pide:null, estado:"leido" },
+  { id:"c5", t:"Actualización de datos de contacto",
+    r:"Pedimos revisar teléfonos y correos declarados antes del cierre del trimestre.",
+    hijo:"todos", cuando:"Hace 1 semana", pide:"confirmar", estado:"hecho" }
+];
+
+/* ═══════════════════════════════════════════════
+   ESTADO Y UTILIDADES
+   ═══════════════════════════════════════════════ */
+const estado = { zona:"publico", vista:"inicio", mes:new Date(hoy.getFullYear(), hoy.getMonth(), 1),
+                 diaAbierto:null, hijo:"h1" };
+
+const SECCIONES = [["inicio","Inicio"],["calendario","Calendario"],["novedades","Novedades"],
+                   ["niveles","Niveles"],["comunidad","Comunidad"],["admision","Admisión"]];
+const SECCIONES_FAMILIA = [["panel","Mi panel"],["circulares","Circulares"],["calendario","Calendario"],["informes","Informes"]];
+
+const $ = s => document.querySelector(s);
+const MES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const MES_C = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mismoDia = (a,b) => a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+const eventosDe = f => EVENTOS.filter(e => mismoDia(e.d,f));
+
+function tostada(msg){
+  const v = $(".tostada"); if (v) v.remove();
+  const t = document.createElement("div");
+  t.className = "tostada"; t.textContent = msg; t.setAttribute("role","status");
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+function abrirModal(html){
+  $("#capa").innerHTML = `<div class="telon" id="telon"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  $("#telon").addEventListener("click", e => { if (e.target.id === "telon") cerrarModal(); });
+  const p = $("#capa input, #capa button"); if (p) p.focus();
+}
+const cerrarModal = () => $("#capa").innerHTML = "";
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarModal(); });
+
+/* ═══════════════════════════════════════════════
+   VITRINA PÚBLICA
+   ═══════════════════════════════════════════════ */
+function portada(){
+  const inicio = new Date(CONFIG.CICLO,2,1), fin = new Date(CONFIG.CICLO,11,20);
+  const pct = Math.max(0, Math.min(100, (hoy - inicio) / (fin - inicio) * 100));
+  const trimestres = [["Primer trimestre","marzo a mayo"],["Segundo trimestre","junio a agosto"],["Tercer trimestre","septiembre a diciembre"]];
+  const iTrim = hoy < new Date(CONFIG.CICLO,5,1) ? 0 : hoy < new Date(CONFIG.CICLO,8,1) ? 1 : 2;
+
+  return `
+  <section class="portada">
+    <div class="envoltura">
+      <div class="lema">${esc(CONFIG.FRASE)} · Campana, Buenos Aires</div>
+      <h1>Una escuela que se explica <em>mostrando lo que hace</em>.</h1>
+      <p class="bajada">Acá vive el calendario del ciclo, lo que produce cada nivel y la documentación que las familias necesitan. Si ya sos parte de la comunidad, ingresá para ver lo de tus hijos.</p>
+
+      <div class="ciclo">
+        <div class="ciclo-top">
+          <b>Ciclo lectivo ${CONFIG.CICLO}</b>
+          <span>${trimestres[iTrim][0]} en curso · ${trimestres[iTrim][1]}</span>
+        </div>
+        <div class="pista">
+          <div class="trimestres">
+            ${trimestres.map((t,i) => `<div class="trim ${i===iTrim?"activo":(i<iTrim?"pasado":"")}">${t[0]}</div>`).join("")}
+          </div>
+          <div class="marca-hoy" style="left:${pct}%"><span>hoy</span></div>
+          <div class="meses">${["MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"].map(m=>`<span>${m}</span>`).join("")}</div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function bloqueCalendario(soloFamilia){
+  const y = estado.mes.getFullYear(), m = estado.mes.getMonth();
+  const primero = new Date(y,m,1), dias = new Date(y,m+1,0).getDate();
+  let arranque = primero.getDay(); arranque = arranque === 0 ? 6 : arranque - 1;
+
+  let celdas = "";
+  for (let i=0;i<arranque;i++) celdas += `<div class="dia vacio"></div>`;
+  for (let d=1;d<=dias;d++){
+    const f = new Date(y,m,d);
+    const evs = eventosDe(f);
+    const finde = [0,6].includes(f.getDay());
+    const clases = ["dia", finde?"finde":"", evs.length?"con-evento":"", mismoDia(f,hoy)?"hoy":""].filter(Boolean).join(" ");
+    const puntos = evs.length ? `<div class="puntos">${[...new Set(evs.map(e=>e.tipo))].map(t=>`<i style="background:${TIPOS[t].color}"></i>`).join("")}</div>` : `<div class="puntos"></div>`;
+    celdas += `<div class="${clases}" ${evs.length?`data-dia="${d}" role="button" tabindex="0"`:""}>${d}${puntos}</div>`;
+  }
+
+  const proximos = EVENTOS.filter(e => e.d >= new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate())).slice(0,5);
+  const lista = estado.diaAbierto
+    ? eventosDe(new Date(y,m,estado.diaAbierto))
+    : proximos;
+  const titulo = estado.diaAbierto
+    ? `${estado.diaAbierto} de ${MES[m]}`
+    : "Lo que viene";
+
+  return `
+  <div class="calendario">
+    <div>
+      <div class="mes-tope">
+        <h3>${MES[m]} ${y}</h3>
+        <button data-mes="-1" aria-label="Mes anterior">‹</button>
+        <button data-mes="1" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="grilla">
+        ${["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"].map(d=>`<div class="dow">${d}</div>`).join("")}
+        ${celdas}
+      </div>
+      <div class="referencias">
+        ${Object.values(TIPOS).map(t=>`<span><i style="background:${t.color}"></i>${t.rot}</span>`).join("")}
+      </div>
+    </div>
+    <div class="agenda">
+      <h4>${titulo}</h4>
+      <div class="pie">${estado.diaAbierto ? `<button data-mes="0" style="color:var(--oro);font-weight:600">Ver todo lo que viene</button>` : "Actividades de las próximas semanas"}</div>
+      ${lista.length ? lista.map(e => `
+        <div class="evento">
+          <div class="f"><b>${e.d.getDate()}</b><span>${MES_C[e.d.getMonth()]}</span></div>
+          <div class="d">
+            <b>${esc(e.t)}</b>
+            <small>${esc(e.nota)}</small>
+            <div class="etiqueta"><i style="background:${TIPOS[e.tipo].color}"></i>${TIPOS[e.tipo].rot}</div>
+          </div>
+        </div>`).join("")
+        : `<p style="color:var(--tinta-3)">No hay actividades cargadas para este día.</p>`}
+      ${soloFamilia ? "" : `<div class="acciones"><button class="btn btn-linea" data-accion="suscribir">Agregar a mi calendario</button></div>`}
+    </div>
+  </div>`;
+}
+
+function vitrina(){
+  return portada() + `
+  <div class="envoltura">
+    <section class="seccion" id="s-calendario">
+      <div class="titulo-seccion">
+        <h2>Calendario del ciclo</h2>
+        <p>Actos, reuniones, salidas y jornadas sin clases. Se actualiza desde Coordinación y es la única versión válida.</p>
+      </div>
+      ${bloqueCalendario(false)}
+    </section>
+
+    <section class="seccion" id="s-novedades">
+      <div class="titulo-seccion">
+        <h2>Novedades</h2>
+        <p>Lo que pasa adentro, contado por quienes lo hacen.</p>
+      </div>
+      <div class="novedades">
+        <article class="nota-principal">
+          <div class="foto"></div>
+          <h3>${esc(NOVEDADES[0].t)}</h3>
+          <p>${esc(NOVEDADES[0].r)}</p>
+          <div class="firma">${esc(NOVEDADES[0].f)}</div>
+          <button class="leer" data-accion="nota">Leer la nota completa</button>
+        </article>
+        <div>
+          ${NOVEDADES.slice(1).map(n => `
+            <article class="nota-lateral">
+              <h3>${esc(n.t)}</h3>
+              <p>${esc(n.r)}</p>
+              <div class="firma">${esc(n.f)}</div>
+            </article>`).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion" id="s-niveles">
+      <div class="titulo-seccion">
+        <h2>Los tres niveles</h2>
+        <p>Una sola trayectoria, de sala de 3 al último año de Secundaria.</p>
+      </div>
+      ${NIVELES.map(n => `
+        <div class="nivel">
+          <div><h3>${esc(n.n)}</h3><div class="anios">${esc(n.a)}</div></div>
+          <p>${esc(n.p)}</p>
+          <div class="datos">
+            <div><b>${esc(n.horario)}</b><span>Horario escolar</span></div>
+            ${n.d.map(([a,b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("")}
+          </div>
+        </div>`).join("")}
+    </section>
+
+    <section class="seccion" id="s-comunidad">
+      <div class="titulo-seccion">
+        <h2>Vida del colegio</h2>
+        <p>Los espacios que exceden el aula y sostienen buena parte de la identidad institucional.</p>
+      </div>
+      <div class="proyectos">
+        ${PROYECTOS.map(([t,r]) => `<div class="proyecto"><b>${esc(t)}</b><p>${esc(r)}</p></div>`).join("")}
+      </div>
+      <div class="cifras">
+        ${CIFRAS.map(([a,b]) => `<div class="cifra"><b>${a}</b><span>${esc(b)}</span></div>`).join("")}
+      </div>
+    </section>
+
+    <section class="seccion" id="s-admision">
+      <div class="admision">
+        <div>
+          <h2>Admisión ${CONFIG.CICLO + 1}</h2>
+          <p>Las entrevistas para el ciclo próximo empiezan en agosto. Se ingresa por orden de solicitud y hay prioridad para hermanos de alumnos.</p>
+          <div class="acciones">
+            <button class="btn btn-oro" data-accion="admision">Pedir una entrevista</button>
+            <button class="btn" style="border:1px solid rgba(245,244,239,.3);color:#fff" data-accion="aranceles">Ver aranceles</button>
+          </div>
+        </div>
+        <div class="pasos">
+          <div><b>1</b><span>Solicitud de entrevista por este portal</span></div>
+          <div><b>2</b><span>Visita guiada al nivel que corresponda</span></div>
+          <div><b>3</b><span>Entrevista con Dirección y con el equipo de orientación</span></div>
+          <div><b>4</b><span>Confirmación de vacante y matriculación</span></div>
+        </div>
+      </div>
+    </section>
+  </div>` + pie();
+}
+
+function pie(){
+  return `
+  <footer class="pie"><div class="envoltura">
+    <div class="pie-grid">
+      <div class="marca">
+        <b>${esc(CONFIG.NOMBRE)}</b>
+        <p>${esc(CONFIG.DIRECCION)}</p>
+        <p>${esc(CONFIG.TEL)} · ${esc(CONFIG.MAIL)}</p>
+      </div>
+      <div>
+        <h4>EL COLEGIO</h4>
+        <a href="#">Propuesta educativa</a><a href="#">Equipo directivo</a>
+        <a href="#">Reglamento institucional</a><a href="#">Historia</a>
+      </div>
+      <div>
+        <h4>FAMILIAS</h4>
+        <a href="#" data-accion="acceso">Ingresar al portal</a><a href="#">Aranceles</a>
+        <a href="#">Comedor y transporte</a><a href="#">Uniforme</a>
+      </div>
+      <div>
+        <h4>SECRETARÍA</h4>
+        <p>Lunes a viernes<br>8:00 a 16:00</p>
+        <a href="#">Pedir un certificado</a>
+      </div>
+    </div>
+    <div class="pie-abajo">
+      <span>© ${CONFIG.CICLO} ${esc(CONFIG.NOMBRE)}</span>
+      <span>Portal desarrollado con Andamio</span>
+    </div>
+  </div></footer>`;
+}
+
+/* ═══════════════════════════════════════════════
+   ÁREA PRIVADA DE LA FAMILIA
+   ═══════════════════════════════════════════════ */
+function areaFamilia(){
+  const hijo = FAMILIA.hijos.find(h => h.id === estado.hijo);
+  const mias = CIRCULARES.filter(c => c.hijo === hijo.id || c.hijo === "todos");
+  const pendientes = mias.filter(c => c.pide && c.estado !== "hecho");
+
+  const barra = `
+  <div class="barra-familia"><div class="envoltura">
+    <b>${esc(FAMILIA.apellido)}</b>
+    <div class="hijos">
+      ${FAMILIA.hijos.map(h => `<button data-hijo="${h.id}" class="${h.id===estado.hijo?"on":""}">${esc(h.nombre)}</button>`).join("")}
+    </div>
+    <button class="salir" data-accion="salir">Salir</button>
+  </div></div>`;
+
+  let principal = "";
+  if (estado.vista === "circulares" || estado.vista === "panel"){
+    principal += `
+    <div class="bloque">
+      <h3>Circulares</h3>
+      <div class="sub">${pendientes.length ? `${pendientes.length} esperan tu confirmación` : "Todo confirmado"} · ${esc(hijo.nombre)}, ${esc(hijo.curso)}</div>
+      ${mias.map(c => `
+        <div class="circular">
+          <div class="cuerpo">
+            <b>${esc(c.t)}</b>
+            <p>${esc(c.r)}</p>
+            <small>${esc(c.cuando)}</small>
+          </div>
+          ${c.estado === "hecho" ? `<span class="sello hecho">Confirmado</span>`
+            : c.pide ? `<button class="btn btn-noche" style="padding:8px 16px;font-size:14px" data-confirmar="${c.id}">Confirmar</button>`
+            : `<span class="sello leido">Leída</span>`}
+        </div>`).join("")}
+    </div>`;
+  }
+  if (estado.vista === "panel"){
+    principal += `
+    <div class="bloque">
+      <h3>Próximo para ${esc(hijo.nombre)}</h3>
+      <div class="sub">Del calendario institucional, filtrado por su curso</div>
+      ${EVENTOS.filter(e => e.d >= new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate())).slice(0,4).map(e => `
+        <div class="evento">
+          <div class="f"><b>${e.d.getDate()}</b><span>${MES_C[e.d.getMonth()]}</span></div>
+          <div class="d"><b>${esc(e.t)}</b><small>${esc(e.nota)}</small></div>
+        </div>`).join("")}
+    </div>`;
+  }
+  if (estado.vista === "calendario"){
+    principal += `<div class="bloque">${bloqueCalendario(true)}</div>`;
+  }
+  if (estado.vista === "informes"){
+    principal += `
+    <div class="bloque">
+      <h3>Informe del trimestre</h3>
+      <div class="sub">${esc(hijo.nombre)} · ${esc(hijo.curso)}</div>
+      <div class="dato-fuerte"><b>${hijo.promedio}</b><span>promedio general sobre 10</span></div>
+      <div style="margin-top:20px">
+        ${hijo.materias.map(([m,n]) => `
+          <div class="materia-fila">
+            <span class="n">${esc(m)}</span>
+            <span class="barra"><i style="width:${n*10}%"></i></span>
+            <span class="v">${n}</span>
+          </div>`).join("")}
+      </div>
+      <div class="acciones"><button class="btn btn-linea" data-accion="descargar">Descargar el informe en PDF</button></div>
+    </div>`;
+  }
+
+  const lateral = `
+    <div class="bloque">
+      <h3>${esc(hijo.nombre)}</h3>
+      <div class="sub">${esc(hijo.curso)}</div>
+      <div class="dato-fuerte"><b>${hijo.asistencia}%</b><span>de asistencia</span></div>
+      <div class="dato-fuerte"><b>${hijo.promedio}</b><span>promedio del trimestre</span></div>
+    </div>
+    <div class="bloque">
+      <h3>Trámites</h3>
+      <div class="sub">Lo que se pide sin pasar por Secretaría</div>
+      <div class="circular"><div class="cuerpo"><b>Certificado de alumno regular</b><small>Se emite en 48 horas</small></div>
+        <button class="btn btn-linea" style="padding:7px 14px;font-size:13.5px" data-accion="tramite">Pedir</button></div>
+      <div class="circular"><div class="cuerpo"><b>Entrevista con tutoría</b><small>Turnos de lunes a jueves</small></div>
+        <button class="btn btn-linea" style="padding:7px 14px;font-size:13.5px" data-accion="tramite">Pedir</button></div>
+      <div class="circular"><div class="cuerpo"><b>Comprobante de cuota</b><small>Último período disponible</small></div>
+        <button class="btn btn-linea" style="padding:7px 14px;font-size:13.5px" data-accion="tramite">Ver</button></div>
+    </div>`;
+
+  return barra + `<div class="envoltura"><div class="panel-familia"><div>${principal}</div><aside>${lateral}</aside></div></div>` + pie();
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER
+   ═══════════════════════════════════════════════ */
+function pintar(){
+  $("#marca-nombre").textContent = CONFIG.NOMBRE;
+  $("#marca-lema").textContent = CONFIG.LEMA;
+  $("#tira-ciclo").innerHTML = `Ciclo lectivo <b>${CONFIG.CICLO}</b> · Secretaría de 8 a 16`;
+  const prox = EVENTOS.find(e => e.d >= new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()));
+  $("#tira-aviso").innerHTML = prox ? `Próximo: <b>${esc(prox.t)}</b>, ${prox.d.getDate()} de ${MES[prox.d.getMonth()]}` : "";
+
+  const secs = estado.zona === "publico" ? SECCIONES : SECCIONES_FAMILIA;
+  $("#menu").innerHTML = secs.map(([k,r]) =>
+    `<button data-vista="${k}" class="${estado.vista===k?"on":""}">${r}</button>`).join("");
+  $("#btn-acceso").textContent = estado.zona === "publico" ? "Ingresar" : "Ver el sitio";
+
+  $("#cuerpo").innerHTML = estado.zona === "publico" ? vitrina() : areaFamilia();
+
+  if (estado.zona === "publico" && estado.vista !== "inicio"){
+    const destino = document.getElementById("s-" + estado.vista);
+    if (destino) destino.scrollIntoView({ behavior:"smooth", block:"start" });
+  } else {
+    window.scrollTo({ top:0, behavior:"instant" });
+  }
+  $("#menu").classList.remove("abierto");
+}
+
+/* ═══════════════════════════════════════════════
+   EVENTOS
+   ═══════════════════════════════════════════════ */
+document.addEventListener("click", e => {
+  const t = e.target;
+
+  if (t.closest("#hamburguesa")){ $("#menu").classList.toggle("abierto"); return; }
+
+  if (t.closest("#btn-acceso")){
+    if (estado.zona === "familia"){ estado.zona = "publico"; estado.vista = "inicio"; pintar(); }
+    else login();
+    return;
+  }
+
+  const v = t.closest("[data-vista]");
+  if (v){ estado.vista = v.dataset.vista; estado.diaAbierto = null; pintar(); return; }
+
+  const h = t.closest("[data-hijo]");
+  if (h){ estado.hijo = h.dataset.hijo; pintar(); return; }
+
+  const m = t.closest("[data-mes]");
+  if (m){
+    const paso = Number(m.dataset.mes);
+    if (paso === 0){ estado.diaAbierto = null; }
+    else { estado.mes = new Date(estado.mes.getFullYear(), estado.mes.getMonth()+paso, 1); estado.diaAbierto = null; }
+    pintar(); return;
+  }
+
+  const d = t.closest("[data-dia]");
+  if (d){ estado.diaAbierto = Number(d.dataset.dia); pintar(); return; }
+
+  const c = t.closest("[data-confirmar]");
+  if (c){
+    const circ = CIRCULARES.find(x => x.id === c.dataset.confirmar);
+    circ.estado = "hecho"; pintar();
+    tostada("Confirmado. Queda registrado con fecha y hora.");
+    return;
+  }
+
+  const a = t.closest("[data-accion]");
+  if (a){ e.preventDefault(); accion(a.dataset.accion); }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " "){
+    const d = e.target.closest?.("[data-dia]");
+    if (d){ e.preventDefault(); estado.diaAbierto = Number(d.dataset.dia); pintar(); }
+  }
+});
+
+function login(){
+  abrirModal(`
+    <h2>Portal de familias</h2>
+    <div class="sub">Se ingresa con el correo declarado en Secretaría. Si no lo recordás, escribinos y lo verificamos.</div>
+    <div class="campo"><label for="mail">Correo</label><input id="mail" type="email" placeholder="tu@correo.com" value="familia.miranda@correo.com"></div>
+    <div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" value="demo1234"></div>
+    <div class="acciones" style="margin-top:20px">
+      <button class="btn btn-noche" data-accion="entrar">Ingresar</button>
+      <button class="btn btn-linea" data-accion="cerrar">Cancelar</button>
+    </div>
+    <div class="ayuda">Demo cargada con la Familia Miranda. Entrá sin cambiar nada.</div>`);
+}
+
+function accion(cual){
+  if (cual === "acceso"){ login(); }
+  else if (cual === "entrar"){
+    estado.zona = "familia"; estado.vista = "panel"; cerrarModal(); pintar();
+    tostada("Bienvenida, Familia Miranda.");
+  }
+  else if (cual === "salir"){ estado.zona = "publico"; estado.vista = "inicio"; pintar(); }
+  else if (cual === "cerrar"){ cerrarModal(); }
+  else if (cual === "admision"){
+    abrirModal(`
+      <h2>Pedir una entrevista</h2>
+      <div class="sub">Secretaría responde dentro de las 72 horas hábiles.</div>
+      <div class="campo"><label for="a-nom">Nombre y apellido</label><input id="a-nom" placeholder="Quien consulta"></div>
+      <div class="campo"><label for="a-mail">Correo</label><input id="a-mail" type="email" placeholder="tu@correo.com"></div>
+      <div class="campo"><label for="a-niv">Nivel de interés</label><input id="a-niv" placeholder="Inicial, Primaria o Secundaria"></div>
+      <div class="acciones" style="margin-top:20px">
+        <button class="btn btn-noche" data-accion="enviar-admision">Enviar solicitud</button>
+        <button class="btn btn-linea" data-accion="cerrar">Cancelar</button>
+      </div>`);
+  }
+  else if (cual === "enviar-admision"){ cerrarModal(); tostada("Solicitud enviada. Te escribimos desde Secretaría."); }
+  else if (cual === "suscribir"){ tostada("En la versión conectada, esto exporta el calendario a Google o Apple."); }
+  else if (cual === "nota"){ tostada("La nota completa se abre desde el gestor de contenidos del colegio."); }
+  else if (cual === "aranceles"){ tostada("La grilla de aranceles se publica desde Administración."); }
+  else if (cual === "descargar"){ tostada("El informe se descarga con el membrete del colegio."); }
+  else if (cual === "tramite"){ tostada("Pedido registrado. Secretaría lo ve en su bandeja."); }
+}
+
+pintar();
+</script>
+</body>
+</html>

@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Al Día · Colegio Modelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────
+   ANDAMIO · AL DÍA
+   Formación continua por cápsulas + encuestas.
+   Editar CONFIG y DATOS en el script.
+   ───────────────────────────────────────────── */
+:root{
+  --fondo:#EFEFEB;
+  --ficha:#FFFFFF;
+  --tinta:#1A1B20;
+  --tinta-2:#565A63;
+  --tinta-3:#8D9199;
+  --violeta:#574A9B;
+  --violeta-2:#6F62B8;
+  --violeta-3:#EDEBF7;
+  --ambar:#C98A21;
+  --ambar-2:#FAF1DF;
+  --verde:#3F7A5E;
+  --verde-2:#E6F0EA;
+  --linea:#DDDDD6;
+  --linea-2:#E9E9E3;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fondo);color:var(--tinta);
+  font-family:'Public Sans',system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.display{font-family:'Fraunces',Georgia,serif;font-weight:500;line-height:1.15;letter-spacing:-.01em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+:focus-visible{outline:2.5px solid var(--violeta);outline-offset:2px;border-radius:5px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.envoltura{max-width:1080px;margin:0 auto;padding:0 28px}
+
+/* ── Cabecera ───────────────────────────────── */
+.tope{background:var(--ficha);border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:30}
+.tope .envoltura{display:flex;align-items:center;gap:22px;padding:14px 28px}
+.logo{display:flex;align-items:center;gap:11px}
+.logo b{font-family:'Fraunces';font-size:19px;font-weight:600;display:block;line-height:1.1}
+.logo span{font-size:11.5px;color:var(--tinta-3);letter-spacing:.1em}
+.rolcambio{margin-left:auto;background:var(--fondo);border-radius:11px;padding:3px;display:flex;gap:3px}
+.rolcambio button{padding:7px 15px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--tinta-2)}
+.rolcambio button.on{background:var(--ficha);color:var(--tinta);box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.persona{display:flex;align-items:center;gap:9px}
+.persona .av{width:34px;height:34px;border-radius:11px;background:var(--violeta);color:#fff;
+  display:grid;place-items:center;font-size:13px;font-weight:600;flex:0 0 34px}
+.persona b{font-size:14px;font-weight:600;display:block;line-height:1.2}
+.persona small{font-size:12px;color:var(--tinta-3)}
+
+.pestanas{background:var(--ficha);border-bottom:1px solid var(--linea)}
+.pestanas .envoltura{display:flex;gap:2px;overflow-x:auto}
+.pestanas button{padding:12px 15px;font-size:14.5px;color:var(--tinta-2);font-weight:500;
+  border-bottom:2px solid transparent;white-space:nowrap}
+.pestanas button.on{color:var(--violeta);border-bottom-color:var(--violeta)}
+.pestanas .pin{background:var(--ambar);color:#3A2A05;font-size:11px;font-weight:700;
+  padding:1px 6px;border-radius:20px;margin-left:6px}
+
+main{padding:34px 0 80px}
+
+/* ── Encabezado ─────────────────────────────── */
+.cabecera{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px;flex-wrap:wrap}
+.cabecera h1{font-size:32px}
+.cabecera p{color:var(--tinta-2);margin-top:6px;max-width:58ch}
+.contador{text-align:right}
+.contador b{font-family:'Fraunces';font-size:34px;font-weight:600;display:block;line-height:1}
+.contador span{font-size:13px;color:var(--tinta-3)}
+
+/* ── Cápsula destacada ──────────────────────── */
+.destacada{background:var(--violeta);color:#fff;border-radius:20px;padding:30px 32px;margin-bottom:32px;
+  position:relative;overflow:hidden}
+.destacada::after{content:"";position:absolute;right:-70px;bottom:-90px;width:250px;height:250px;
+  border-radius:50%;background:rgba(255,255,255,.07)}
+.destacada .rel{position:relative;z-index:1}
+.marbete{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.06em;
+  background:rgba(255,255,255,.17);padding:4px 11px;border-radius:20px;margin-bottom:14px}
+.destacada h2{font-size:29px;max-width:24ch}
+.destacada p{color:rgba(255,255,255,.8);margin-top:10px;max-width:60ch}
+.destacada .meta{display:flex;gap:24px;margin-top:20px;font-size:13.5px;color:rgba(255,255,255,.72);flex-wrap:wrap}
+.acciones{display:flex;gap:11px;flex-wrap:wrap;margin-top:22px}
+
+/* ── Fichero ────────────────────────────────── */
+.rotulo{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:34px 0 14px}
+.rotulo h3{font-size:20px}
+.rotulo span{font-size:13.5px;color:var(--tinta-3)}
+.fichero{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.ficha{background:var(--ficha);border:1px solid var(--linea-2);border-radius:var(--r);padding:17px 18px;
+  text-align:left;position:relative;min-height:138px;display:flex;flex-direction:column;
+  transition:border-color .15s,transform .15s}
+.ficha:hover{border-color:var(--violeta-2);transform:translateY(-2px)}
+.ficha .mes{font-size:11.5px;letter-spacing:.1em;color:var(--tinta-3);margin-bottom:8px}
+.ficha b{font-size:15.5px;font-weight:600;line-height:1.35;display:block}
+.ficha small{font-size:12.5px;color:var(--tinta-3);margin-top:auto;padding-top:12px;display:block}
+.ficha.sellada{background:transparent;border-style:solid;border-color:var(--linea)}
+.ficha.sellada b{color:var(--tinta-2)}
+.sello{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;background:var(--verde-2);color:var(--verde)}
+.ficha.bloqueada{opacity:.55}
+.ficha.pendiente{border-color:var(--ambar);box-shadow:0 0 0 3px var(--ambar-2)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px}
+.chip.espera{background:var(--ambar-2);color:#8A5D0C}
+.chip.hecho{background:var(--verde-2);color:var(--verde)}
+.chip.futuro{background:var(--linea-2);color:var(--tinta-3)}
+
+/* ── Lectura de cápsula ─────────────────────── */
+.volver{display:inline-flex;gap:7px;color:var(--tinta-3);font-size:13.5px;margin-bottom:16px}
+.volver:hover{color:var(--tinta)}
+.lienzo{background:var(--ficha);border:1px solid var(--linea-2);border-radius:20px;padding:32px 34px;max-width:760px}
+.lienzo h1{font-size:30px;margin-bottom:8px}
+.lienzo .autoria{font-size:13.5px;color:var(--tinta-3);margin-bottom:26px}
+.lienzo p{color:var(--tinta-2);margin-bottom:15px;max-width:70ch}
+.lienzo p strong{color:var(--tinta);font-weight:600}
+.medio{background:var(--fondo);border-radius:14px;height:200px;display:grid;place-items:center;
+  color:var(--tinta-3);font-size:13.5px;margin:22px 0}
+.recurso{display:flex;align-items:center;gap:12px;padding:13px 16px;border:1px solid var(--linea);
+  border-radius:12px;margin-bottom:9px;background:var(--fondo)}
+.recurso b{font-size:14.5px;font-weight:600;display:block}
+.recurso small{font-size:12.5px;color:var(--tinta-3)}
+.chequeo{border-top:1px solid var(--linea);margin-top:28px;padding-top:24px}
+.chequeo h3{font-size:19px;margin-bottom:4px}
+.chequeo .sub{font-size:13.5px;color:var(--tinta-3);margin-bottom:18px}
+.opcion{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border:1px solid var(--linea);
+  border-radius:12px;margin-bottom:8px;cursor:pointer;background:var(--ficha);transition:border-color .15s}
+.opcion:hover{border-color:var(--violeta-2)}
+.opcion.elegida{border-color:var(--violeta);background:var(--violeta-3)}
+.opcion input{margin-top:4px;accent-color:var(--violeta)}
+.acepto{display:flex;gap:12px;align-items:flex-start;background:var(--violeta-3);border-radius:12px;padding:15px 17px;margin-top:16px}
+.acepto input{margin-top:3px;width:17px;height:17px;accent-color:var(--violeta);flex:0 0 17px}
+.acepto label{font-size:14.5px;color:var(--tinta-2)}
+.acepto b{color:var(--tinta)}
+
+/* ── Encuestas ──────────────────────────────── */
+.pregunta{margin-bottom:26px}
+.pregunta h4{font-size:16.5px;font-weight:600;margin-bottom:11px;font-family:'Public Sans'}
+.escala-fila{display:flex;gap:7px;flex-wrap:wrap}
+.escala-fila button{flex:1;min-width:52px;padding:12px 6px;border:1px solid var(--linea);border-radius:11px;
+  background:var(--ficha);font-weight:600;transition:all .14s}
+.escala-fila button.on{background:var(--violeta);color:#fff;border-color:var(--violeta)}
+.abierta{width:100%;padding:12px 14px;border:1px solid var(--linea);border-radius:11px;
+  background:var(--ficha);min-height:90px;resize:vertical}
+
+.resultado{margin-bottom:22px}
+.resultado h4{font-size:15.5px;font-weight:600;margin-bottom:10px;font-family:'Public Sans'}
+.barra-r{display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:13.5px}
+.barra-r .et{width:130px;color:var(--tinta-2);flex:0 0 130px}
+.barra-r .bar{flex:1;height:22px;background:var(--linea-2);border-radius:7px;overflow:hidden}
+.barra-r .bar i{display:block;height:100%;background:var(--violeta);border-radius:7px}
+.barra-r .n{width:44px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.cita{border-left:2px solid var(--violeta);padding:2px 0 2px 14px;margin-bottom:11px;
+  font-size:14px;color:var(--tinta-2);font-style:italic}
+
+/* ── Panel de coordinación ──────────────────── */
+.tablero{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:28px}
+.kpi{background:var(--ficha);border:1px solid var(--linea-2);border-radius:var(--r);padding:19px 20px}
+.kpi b{font-family:'Fraunces';font-size:32px;font-weight:600;display:block;line-height:1}
+.kpi span{font-size:13px;color:var(--tinta-2);display:block;margin-top:4px}
+.kpi small{font-size:12px;color:var(--tinta-3)}
+
+.tabla{background:var(--ficha);border:1px solid var(--linea-2);border-radius:var(--r);overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--linea-2);white-space:nowrap}
+th{font-size:11.5px;letter-spacing:.06em;color:var(--tinta-3);font-weight:600;position:sticky;top:0;background:var(--ficha)}
+th.rot{writing-mode:vertical-rl;transform:rotate(180deg);height:120px;padding:10px 6px;text-align:right}
+td.nom{font-weight:500;position:sticky;left:0;background:var(--ficha);min-width:180px}
+tr:last-child td{border-bottom:none}
+.marca-si{width:20px;height:20px;border-radius:6px;background:var(--verde-2);color:var(--verde);
+  display:grid;place-items:center;font-size:12px;font-weight:700}
+.marca-no{width:20px;height:20px;border-radius:6px;background:var(--fondo);border:1px dashed var(--linea)}
+.marca-tarde{width:20px;height:20px;border-radius:6px;background:var(--ambar-2);color:var(--ambar);
+  display:grid;place-items:center;font-size:12px;font-weight:700}
+
+.lista-capsula{background:var(--ficha);border:1px solid var(--linea-2);border-radius:var(--r);
+  padding:16px 19px;margin-bottom:10px;display:flex;align-items:center;gap:16px;width:100%;text-align:left}
+.lista-capsula:hover{border-color:var(--violeta-2)}
+.lista-capsula .cu{flex:1;min-width:0}
+.lista-capsula .cu b{display:block;font-size:15.5px;font-weight:600}
+.lista-capsula .cu small{color:var(--tinta-3);font-size:12.5px}
+.progreso{width:130px}
+.progreso .bar{height:6px;background:var(--linea-2);border-radius:6px;overflow:hidden;margin-top:5px}
+.progreso .bar i{display:block;height:100%;background:var(--violeta);border-radius:6px}
+.progreso span{font-size:12.5px;color:var(--tinta-2);font-weight:600}
+
+/* ── Botones, modal, aviso ──────────────────── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 19px;border-radius:11px;
+  font-size:14.5px;font-weight:600;transition:background .15s,border-color .15s}
+.btn-p{background:var(--violeta);color:#fff}
+.btn-p:hover{background:var(--violeta-2)}
+.btn-p:disabled{background:var(--linea);color:var(--tinta-3);cursor:not-allowed}
+.btn-s{background:var(--ficha);border:1px solid var(--linea);color:var(--tinta)}
+.btn-s:hover{border-color:var(--tinta-3)}
+.btn-f{background:rgba(255,255,255,.2);color:#fff}
+.btn-f:hover{background:rgba(255,255,255,.3)}
+.vacio{text-align:center;padding:44px 20px;color:var(--tinta-3);background:var(--ficha);
+  border:1px dashed var(--linea);border-radius:var(--r)}
+.vacio b{display:block;font-family:'Fraunces';font-size:18px;color:var(--tinta);margin-bottom:5px}
+
+.telon{position:fixed;inset:0;background:rgba(26,27,32,.44);backdrop-filter:blur(3px);
+  display:grid;place-items:center;padding:20px;z-index:60}
+.modal{background:var(--ficha);border-radius:20px;padding:28px 30px;width:min(560px,100%);
+  max-height:88dvh;overflow:auto;animation:sube .22s cubic-bezier(.2,.7,.3,1)}
+@keyframes sube{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.modal h2{font-size:24px;margin-bottom:4px}
+.modal .sub{color:var(--tinta-3);font-size:13.5px;margin-bottom:20px}
+.campo{margin-bottom:14px}
+.campo label{display:block;font-size:13px;color:var(--tinta-2);margin-bottom:6px;font-weight:600}
+.campo input,.campo textarea,.campo select{width:100%;padding:11px 13px;border:1px solid var(--linea);
+  border-radius:10px;background:var(--fondo);font-size:14.5px}
+.campo textarea{min-height:90px;resize:vertical}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tostada{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;background:var(--tinta);
+  color:#fff;padding:13px 21px;border-radius:12px;font-size:14px;box-shadow:0 16px 40px -14px rgba(0,0,0,.5);
+  animation:sube .2s ease}
+
+@media (max-width:720px){
+  .envoltura{padding:0 18px}
+  .tope .envoltura{padding:12px 18px;gap:12px}
+  .persona div{display:none}
+  .cabecera h1{font-size:26px}
+  .destacada{padding:24px 22px}
+  .destacada h2{font-size:23px}
+  .lienzo{padding:24px 22px}
+  .dupla{grid-template-columns:1fr}
+  .logo span{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="tope"><div class="envoltura">
+  <div class="logo">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+      <rect width="34" height="34" rx="11" fill="#574A9B"/>
+      <path d="M11 17.5l4 4 8-8.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div><b>Al Día</b><span id="logo-colegio">COLEGIO MODELO</span></div>
+  </div>
+  <div class="rolcambio" id="rolcambio">
+    <button data-rol="docente">Docente</button>
+    <button data-rol="coordinacion">Coordinación</button>
+  </div>
+  <div class="persona">
+    <div class="av" id="p-av">MS</div>
+    <div><b id="p-nom">—</b><small id="p-det">—</small></div>
+  </div>
+</div></header>
+
+<div class="pestanas"><div class="envoltura" id="pestanas"></div></div>
+<main><div class="envoltura" id="cuerpo"></div></main>
+<div id="capa"></div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CONFIGURACIÓN
+   ═══════════════════════════════════════════════ */
+const CONFIG = {
+  COLEGIO:"Colegio Modelo",
+  TEXTO_ACUSE:"Leí este material y entiendo que forma parte de los acuerdos institucionales vigentes.",
+  MINIMO_ANUAL:12   // cápsulas esperadas por año
+};
+
+/* ═══════════════════════════════════════════════
+   DATOS DE DEMO
+   ═══════════════════════════════════════════════ */
+const hoy = new Date();
+const MES = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
+
+const EQUIPO = [
+  "Marina Sosa","Julián Ferrer","Valeria Iriarte","Karen Doyle","Tomás Rey",
+  "Lucía Bermúdez","Andrés Pizarro","Paula Cattaneo","Nicolás Rivas","Gabriela Ortiz",
+  "Federico Lanza","Silvina Corte"
+];
+const YO = "Marina Sosa";
+
+let CAPSULAS = [
+  { id:"k1", mes:3, titulo:"Cómo damos una devolución que sirva",
+    resumen:"Tres movimientos concretos para que el comentario al alumno diga qué hizo, qué falta y cómo seguir.",
+    autor:"Coordinación Pedagógica", min:6, tipo:"Práctica de aula",
+    cuerpo:["Una devolución útil no evalúa a la persona: describe el trabajo. La diferencia parece sutil y cambia por completo cómo la recibe un alumno de trece años.","El primer movimiento es <strong>nombrar lo que sí funcionó</strong>, con precisión. No <em>muy bien</em>, sino qué específicamente resolvió bien. El segundo es señalar <strong>un solo aspecto a mejorar</strong> — uno, no seis. El tercero es dejar <strong>un paso concreto</strong>: qué haría distinto la próxima vez.","Cuando la devolución acumula seis observaciones, el alumno no prioriza ninguna. Cuando deja una sola, la trabaja."],
+    recursos:[["Ejemplos de devoluciones reescritas","PDF · 4 páginas"],["Video de la jornada de junio","11 minutos"]],
+    chequeo:{ p:"Un alumno entrega un informe desordenado pero con una hipótesis muy buena. ¿Cuál es la mejor primera línea de la devolución?",
+      op:["Está desordenado, cuesta seguirlo.","Tu hipótesis explica por qué el agua sube, y eso es lo difícil del trabajo.","Buen intento, seguí así.","Te faltó respetar el formato pedido."], ok:1 },
+    hechas:9 },
+  { id:"k2", mes:4, titulo:"Qué hacemos cuando un alumno falta mucho",
+    resumen:"El protocolo de ausentismo, en la versión corta: cuándo avisás, a quién, y qué registra el colegio.",
+    autor:"Equipo de Orientación", min:4, tipo:"Protocolo",
+    cuerpo:["El umbral institucional son <strong>tres ausencias consecutivas sin aviso</strong> o cinco alternadas en el mes.","Alcanzado ese punto, el docente no llama a la familia: avisa a Preceptoría, que registra y activa el contacto. Esto no es burocracia — es lo que permite que quede rastro si después hay que intervenir.","Si además notás cambios en el ánimo o en el rendimiento, eso va a Orientación aunque no se haya alcanzado el umbral."],
+    recursos:[["Protocolo completo de ausentismo","PDF · 2 páginas"]],
+    chequeo:{ p:"Un alumno faltó tres días seguidos sin aviso. ¿Qué corresponde hacer primero?",
+      op:["Llamar a la familia directamente.","Avisar a Preceptoría para que registre y contacte.","Esperar a que vuelva y preguntarle.","Anotarlo en el cuaderno de comunicaciones."], ok:1 },
+    hechas:11 },
+  { id:"k3", mes:5, titulo:"Uso de IA en trabajos de alumnos",
+    resumen:"Qué está permitido, qué no, y cómo pedir que declaren el uso sin convertirlo en una cacería.",
+    autor:"Coordinación Pedagógica", min:7, tipo:"Acuerdo institucional",
+    cuerpo:["El acuerdo institucional parte de un supuesto: <strong>los alumnos ya la usan</strong>. La pregunta no es si prohibirla sino qué consigna sigue teniendo sentido.","Se permite el uso declarado para explorar ideas, corregir redacción y traducir. No se permite entregar como propio un texto generado sin intervención.","La declaración se pide en una línea al final del trabajo. No hace falta detector: si la consigna pide algo que la herramienta no puede hacer sola —vincular con lo visto en clase, usar datos del propio grupo— el problema se reduce solo."],
+    recursos:[["Acuerdo de uso de IA · versión 2","PDF · 3 páginas"],["Ejemplos de consignas reformuladas","PDF"]],
+    chequeo:{ p:"¿Cuál es la estrategia que el acuerdo prioriza?",
+      op:["Usar detectores de texto generado.","Prohibir la herramienta en todas las materias.","Reformular la consigna para que exija algo propio del curso.","Pedir que los trabajos se hagan a mano."], ok:2 },
+    hechas:7 },
+  { id:"k4", mes:6, titulo:"Registro de incidentes: qué se escribe y qué no",
+    resumen:"Cómo redactar un acta que sirva seis meses después, sin adjetivos y sin interpretaciones.",
+    autor:"Dirección", min:5, tipo:"Protocolo",
+    cuerpo:["Un acta describe hechos observables: qué pasó, cuándo, quiénes estaban, qué se hizo.","No incluye diagnósticos (<em>es un chico agresivo</em>), no incluye antecedentes que no presenciaste, y no incluye conclusiones sobre la familia.","Se redacta el mismo día. La memoria a las 48 horas ya reordenó los hechos sin que te des cuenta."],
+    recursos:[["Modelo de acta","Documento editable"]],
+    chequeo:{ p:"¿Cuál de estas frases NO corresponde en un acta?",
+      op:["A las 10:15, en el patio, dos alumnos discutieron elevando la voz.","Intervino la preceptora y ambos volvieron al aula.","El alumno tiene una conducta problemática desde el año pasado.","Se dio aviso a la familia a las 11:00."], ok:2 },
+    hechas:12 },
+  { id:"k5", mes:hoy.getMonth(), titulo:"Planificar la evaluación antes que la clase",
+    resumen:"Si sabés qué vas a mirar para decir que lo entendieron, la secuencia se ordena sola. Cinco minutos de lectura y una situación para resolver.",
+    autor:"Coordinación Pedagógica", min:5, tipo:"Práctica de aula",
+    cuerpo:["La secuencia más común es: pensar las actividades, darlas, y recién al final preguntarse cómo evaluar. Eso produce evaluaciones que miden otra cosa que la que se enseñó.","Invertirlo cuesta poco: antes de diseñar la primera clase, escribí <strong>qué tendría que poder hacer un alumno</strong> para que digas que lo comprendió. Una oración.","Esa oración es después el criterio de evaluación, y de paso descarta la mitad de las actividades que ibas a poner porque no llevan a ningún lado."],
+    recursos:[["Plantilla de criterio único","PDF · 1 página"],["Charla de 9 minutos","Video"]],
+    chequeo:{ p:"Según la cápsula, ¿cuándo conviene definir el criterio de evaluación?",
+      op:["Al terminar la unidad, con lo que efectivamente se dio.","Antes de diseñar la primera clase.","En la mitad, cuando ya ves cómo viene el grupo.","Cuando lo pide Coordinación."], ok:1 },
+    hechas:5 },
+  { id:"k6", mes:hoy.getMonth()+1, titulo:"Convivencia: acuerdos de aula al inicio del trimestre",
+    resumen:"Programada. Se publica el primer lunes del mes que viene.",
+    autor:"Equipo de Orientación", min:5, tipo:"Convivencia",
+    cuerpo:[], recursos:[], chequeo:null, hechas:0, futura:true }
+];
+
+let ENCUESTAS = [
+  { id:"e1", titulo:"Clima de trabajo · corte de mitad de año", cierra:"Cierra el viernes",
+    abierta:true, respondidas:8,
+    preguntas:[
+      { t:"escala", p:"¿Cómo calificarías la comunicación entre Coordinación y tu área?", min:1, max:5 },
+      { t:"opciones", p:"¿Qué necesitás con más urgencia para tu trabajo diario?",
+        op:["Más tiempo de planificación","Recursos materiales","Acompañamiento en el aula","Claridad en los criterios"] },
+      { t:"abierta", p:"Una cosa que cambiarías del funcionamiento de este trimestre" }
+    ],
+    resultados:{
+      escala:[["1",0],["2",1],["3",2],["4",4],["5",1]],
+      opciones:[["Más tiempo de planificación",4],["Recursos materiales",1],["Acompañamiento en el aula",2],["Claridad en los criterios",1]],
+      citas:["Las reuniones de área se superponen con las horas de clase.","Faltan proyectores en el ala nueva.","Los criterios de evaluación cambiaron a mitad de trimestre."]
+    }},
+  { id:"e2", titulo:"Necesidades de capacitación para el ciclo próximo", cierra:"Cerrada el 12 de junio",
+    abierta:false, respondidas:12,
+    preguntas:[], resultados:{
+      opciones:[["Evaluación formativa",7],["Uso pedagógico de IA",9],["Convivencia y conflicto",5],["Inclusión y adecuaciones",6]],
+      citas:[]
+    }}
+];
+
+/* progreso del equipo por cápsula (matriz demo) */
+const REGISTRO = {};
+CAPSULAS.forEach((k,ki) => {
+  REGISTRO[k.id] = {};
+  EQUIPO.forEach((p,pi) => {
+    if (k.futura) { REGISTRO[k.id][p] = "no"; return; }
+    const v = (pi*3 + ki*5) % 7;
+    REGISTRO[k.id][p] = v < 4 ? "si" : v < 5 ? "tarde" : "no";
+  });
+});
+/* la cápsula del mes, para el usuario demo, arranca sin hacer */
+REGISTRO["k5"][YO] = "no";
+["k1","k2","k3","k4"].forEach(id => REGISTRO[id][YO] = "si");
+
+/* ═══════════════════════════════════════════════
+   ESTADO
+   ═══════════════════════════════════════════════ */
+const estado = { rol:"docente", vista:"capsulas", capsula:null, encuesta:null,
+                 respuesta:null, acepta:false, borrador:{} };
+
+const PERFIL = {
+  docente:{ nom:YO, det:"Biología · Secundaria", av:"MS" },
+  coordinacion:{ nom:"Valeria Iriarte", det:"Coordinación Pedagógica", av:"VI" }
+};
+const PESTANAS = {
+  docente:[["capsulas","Mis cápsulas"],["encuestas","Encuestas"],["historial","Mi historial"]],
+  coordinacion:[["seguimiento","Seguimiento"],["biblioteca","Cápsulas"],["encuestas","Encuestas"]]
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ini = n => n.split(" ").map(p=>p[0]).slice(0,2).join("");
+const pct = (a,b) => Math.round(a/Math.max(b,1)*100);
+
+function tostada(m){
+  const v = $(".tostada"); if (v) v.remove();
+  const t = document.createElement("div"); t.className="tostada"; t.textContent=m;
+  t.setAttribute("role","status"); document.body.appendChild(t); setTimeout(()=>t.remove(),3300);
+}
+const cerrarModal = () => $("#capa").innerHTML = "";
+function abrirModal(html){
+  $("#capa").innerHTML = `<div class="telon" id="telon"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  $("#telon").addEventListener("click", e => { if (e.target.id==="telon") cerrarModal(); });
+  const p = $("#capa input, #capa textarea, #capa button"); if (p) p.focus();
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarModal(); });
+
+/* ═══════════════════════════════════════════════
+   VISTAS · DOCENTE
+   ═══════════════════════════════════════════════ */
+function misCapsulas(){
+  const mias = CAPSULAS.filter(k => !k.futura);
+  const hechas = mias.filter(k => REGISTRO[k.id][YO] === "si").length;
+  const actual = CAPSULAS.find(k => REGISTRO[k.id][YO] !== "si" && !k.futura);
+
+  const fichas = CAPSULAS.map(k => {
+    const est = k.futura ? "futuro" : REGISTRO[k.id][YO] === "si" ? "hecho" : "espera";
+    const clase = k.futura ? "bloqueada" : est === "hecho" ? "sellada" : "pendiente";
+    return `<button class="ficha ${clase}" ${k.futura?"disabled":`data-abrir="${k.id}"`}>
+      <div class="mes">${MES[k.mes % 12]}</div>
+      <b>${esc(k.titulo)}</b>
+      ${est === "hecho" ? `<span class="sello">✓</span>` : ""}
+      <small>${k.futura ? "Se publica pronto" : `${k.min} min · ${esc(k.tipo)}`}</small>
+    </button>`;
+  }).join("");
+
+  return `
+  <div class="cabecera">
+    <div>
+      <h1>Formación continua</h1>
+      <p>Una cápsula por mes, de cinco a siete minutos. Confirmarla deja registro de que la leíste, igual que la firma en el libro de actas.</p>
+    </div>
+    <div class="contador"><b>${hechas}/${CONFIG.MINIMO_ANUAL}</b><span>del año</span></div>
+  </div>
+
+  ${actual ? `
+  <div class="destacada"><div class="rel">
+    <span class="marbete">${MES[actual.mes % 12]} · SIN CONFIRMAR</span>
+    <h2>${esc(actual.titulo)}</h2>
+    <p>${esc(actual.resumen)}</p>
+    <div class="meta">
+      <span>${actual.min} minutos</span><span>${esc(actual.tipo)}</span><span>${esc(actual.autor)}</span>
+    </div>
+    <div class="acciones"><button class="btn btn-f" data-abrir="${actual.id}">Abrir la cápsula</button></div>
+  </div></div>` : `
+  <div class="destacada"><div class="rel">
+    <span class="marbete">AL DÍA</span>
+    <h2>No tenés nada pendiente.</h2>
+    <p>Confirmaste todas las cápsulas publicadas hasta hoy. La próxima se publica el primer lunes del mes.</p>
+  </div></div>`}
+
+  <div class="rotulo"><h3>El fichero del año</h3><span>${hechas} de ${mias.length} publicadas</span></div>
+  <div class="fichero">${fichas}</div>`;
+}
+
+function leerCapsula(){
+  const k = CAPSULAS.find(x => x.id === estado.capsula);
+  const hecha = REGISTRO[k.id][YO] === "si";
+
+  return `
+  <button class="volver" data-vista="capsulas">← Mis cápsulas</button>
+  <div class="lienzo">
+    <h1>${esc(k.titulo)}</h1>
+    <div class="autoria">${esc(k.autor)} · ${MES[k.mes % 12].toLowerCase()} · ${k.min} minutos de lectura</div>
+    ${k.cuerpo.map(p => `<p>${p}</p>`).join("")}
+    
+    ${k.recursos.map(([n,m]) => `<div class="recurso"><span>📄</span><div><b>${esc(n)}</b><small>${esc(m)}</small></div></div>`).join("")}
+
+    <div class="chequeo">
+      ${hecha ? `
+        <h3>Ya confirmaste esta cápsula</h3>
+        <div class="sub">Registrado a tu nombre. Coordinación lo ve en el seguimiento.</div>
+        <div class="chip hecho" style="font-size:13px;padding:6px 14px">✓ Confirmada</div>
+      ` : `
+        <h3>Antes de confirmar</h3>
+        <div class="sub">Una situación para resolver. No se califica; sirve para saber si el material se entendió.</div>
+        <h4 style="font-family:'Public Sans';font-size:16px;font-weight:600;margin-bottom:12px">${esc(k.chequeo.p)}</h4>
+        ${k.chequeo.op.map((o,i) => `
+          <label class="opcion ${estado.respuesta===i?"elegida":""}">
+            <input type="radio" name="op" ${estado.respuesta===i?"checked":""} data-op="${i}">
+            <span>${esc(o)}</span>
+          </label>`).join("")}
+        <div class="acepto">
+          <input type="checkbox" id="acepto" ${estado.acepta?"checked":""} data-acepta>
+          <label for="acepto"><b>Leí y lo sé.</b> ${esc(CONFIG.TEXTO_ACUSE)}</label>
+        </div>
+        <div class="acciones">
+          <button class="btn btn-p" data-accion="confirmar" ${(estado.respuesta===null || !estado.acepta)?"disabled":""}>Confirmar</button>
+          <button class="btn btn-s" data-vista="capsulas">Seguir después</button>
+        </div>`}
+    </div>
+  </div>`;
+}
+
+function misEncuestas(){
+  const abiertas = ENCUESTAS.filter(e => e.abierta);
+  return `
+  <div class="cabecera"><div>
+    <h1>Encuestas</h1>
+    <p>Relevamientos internos. Las respuestas se muestran agregadas al equipo directivo; las respuestas abiertas se leen sin nombre.</p>
+  </div></div>
+  ${abiertas.length ? abiertas.map(e => `
+    <button class="lista-capsula" data-encuesta="${e.id}">
+      <span class="cu"><b>${esc(e.titulo)}</b><small>${e.preguntas.length} preguntas · ${esc(e.cierra)}</small></span>
+      <span class="chip espera">Sin responder</span>
+    </button>`).join("")
+    : `<div class="vacio"><b>No hay encuestas abiertas</b>Te avisamos cuando se publique una.</div>`}
+  <div class="rotulo"><h3>Cerradas</h3></div>
+  ${ENCUESTAS.filter(e => !e.abierta).map(e => `
+    <div class="lista-capsula"><span class="cu"><b>${esc(e.titulo)}</b><small>${esc(e.cierra)}</small></span>
+    <span class="chip hecho">Respondida</span></div>`).join("")}`;
+}
+
+function responderEncuesta(){
+  const e = ENCUESTAS.find(x => x.id === estado.encuesta);
+  return `
+  <button class="volver" data-vista="encuestas">← Encuestas</button>
+  <div class="lienzo">
+    <h1>${esc(e.titulo)}</h1>
+    <div class="autoria">${esc(e.cierra)} · ${e.preguntas.length} preguntas · lleva unos 3 minutos</div>
+    ${e.preguntas.map((q,i) => {
+      if (q.t === "escala") return `
+        <div class="pregunta"><h4>${esc(q.p)}</h4>
+          <div class="escala-fila">${Array.from({length:q.max-q.min+1},(_,j)=>q.min+j).map(v=>
+            `<button data-resp="${i}" data-valor="${v}" class="${estado.borrador[i]==v?"on":""}">${v}</button>`).join("")}</div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--tinta-3);margin-top:6px">
+            <span>Muy floja</span><span>Muy buena</span></div>
+        </div>`;
+      if (q.t === "opciones") return `
+        <div class="pregunta"><h4>${esc(q.p)}</h4>
+          ${q.op.map((o,j)=>`<label class="opcion ${estado.borrador[i]==j?"elegida":""}">
+            <input type="radio" name="q${i}" ${estado.borrador[i]==j?"checked":""} data-resp="${i}" data-valor="${j}">
+            <span>${esc(o)}</span></label>`).join("")}
+        </div>`;
+      return `<div class="pregunta"><h4>${esc(q.p)}</h4>
+        <textarea class="abierta" data-libre="${i}" placeholder="Opcional">${esc(estado.borrador[i]||"")}</textarea></div>`;
+    }).join("")}
+    <div class="acciones"><button class="btn btn-p" data-accion="enviar-encuesta">Enviar respuestas</button></div>
+  </div>`;
+}
+
+function miHistorial(){
+  const mias = CAPSULAS.filter(k => !k.futura);
+  return `
+  <div class="cabecera"><div>
+    <h1>Mi historial</h1>
+    <p>Constancia de todo lo que confirmaste este ciclo. Se puede exportar para el legajo.</p>
+  </div>
+  <div class="acciones"><button class="btn btn-s" data-accion="exportar">Descargar constancia</button></div></div>
+  <div class="tabla"><table>
+    <tr><th>Cápsula</th><th>Mes</th><th>Tipo</th><th>Estado</th></tr>
+    ${mias.map(k => {
+      const s = REGISTRO[k.id][YO];
+      return `<tr><td class="nom">${esc(k.titulo)}</td><td>${MES[k.mes%12].toLowerCase()}</td><td>${esc(k.tipo)}</td>
+        <td>${s==="si"?`<span class="chip hecho">Confirmada</span>`:s==="tarde"?`<span class="chip espera">Fuera de fecha</span>`:`<span class="chip espera">Pendiente</span>`}</td></tr>`;
+    }).join("")}
+  </table></div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   VISTAS · COORDINACIÓN
+   ═══════════════════════════════════════════════ */
+function seguimiento(){
+  const publicadas = CAPSULAS.filter(k => !k.futura);
+  const total = publicadas.length * EQUIPO.length;
+  const hechas = publicadas.reduce((n,k) => n + EQUIPO.filter(p => REGISTRO[k.id][p] === "si").length, 0);
+  const alDia = EQUIPO.filter(p => publicadas.every(k => REGISTRO[k.id][p] === "si")).length;
+  const actual = publicadas[publicadas.length-1];
+  const faltan = EQUIPO.filter(p => REGISTRO[actual.id][p] !== "si");
+
+  return `
+  <div class="cabecera"><div>
+    <h1>Seguimiento del equipo</h1>
+    <p>Quién confirmó qué, y desde cuándo. Cada confirmación queda con fecha y hora, y es la constancia de que la persona tomó conocimiento.</p>
+  </div>
+  <div class="acciones"><button class="btn btn-s" data-accion="recordar">Recordar a los ${faltan.length} que faltan</button></div></div>
+
+  <div class="tablero">
+    <div class="kpi"><b>${pct(hechas,total)}%</b><span>de confirmación general</span><small>${hechas} de ${total} posibles</small></div>
+    <div class="kpi"><b>${alDia}</b><span>personas al día</span><small>sobre ${EQUIPO.length} del equipo</small></div>
+    <div class="kpi"><b>${EQUIPO.length - faltan.length}/${EQUIPO.length}</b><span>en la cápsula del mes</span><small>${esc(actual.titulo)}</small></div>
+    <div class="kpi"><b>${publicadas.length}</b><span>cápsulas publicadas</span><small>meta anual: ${CONFIG.MINIMO_ANUAL}</small></div>
+  </div>
+
+  <div class="rotulo"><h3>Matriz de confirmación</h3><span>✓ confirmada · ▲ fuera de fecha · vacío sin confirmar</span></div>
+  <div class="tabla"><table>
+    <tr><th>Persona</th>${CAPSULAS.map(k => `<th class="rot">${esc(k.titulo.slice(0,26))}</th>`).join("")}<th>Total</th></tr>
+    ${EQUIPO.map(p => {
+      const n = CAPSULAS.filter(k => REGISTRO[k.id][p] === "si").length;
+      return `<tr><td class="nom">${esc(p)}</td>
+        ${CAPSULAS.map(k => {
+          const s = REGISTRO[k.id][p];
+          return `<td>${s==="si"?`<span class="marca-si">✓</span>`:s==="tarde"?`<span class="marca-tarde">▲</span>`:`<span class="marca-no"></span>`}</td>`;
+        }).join("")}
+        <td><b>${n}</b></td></tr>`;
+    }).join("")}
+  </table></div>`;
+}
+
+function biblioteca(){
+  return `
+  <div class="cabecera"><div>
+    <h1>Cápsulas</h1>
+    <p>Lo publicado y lo programado. Una cápsula es material breve más una confirmación; si no lleva contenido, es una encuesta.</p>
+  </div>
+  <div class="acciones"><button class="btn btn-p" data-accion="nueva-capsula">Crear una cápsula</button></div></div>
+  ${CAPSULAS.map(k => {
+    const n = EQUIPO.filter(p => REGISTRO[k.id][p] === "si").length;
+    return `<button class="lista-capsula" data-editar="${k.id}">
+      <span class="cu"><b>${esc(k.titulo)}</b><small>${MES[k.mes%12].toLowerCase()} · ${esc(k.tipo)} · ${esc(k.autor)}</small></span>
+      ${k.futura ? `<span class="chip futuro">Programada</span>` : `
+      <span class="progreso"><span>${n} de ${EQUIPO.length}</span>
+        <span class="bar"><i style="width:${pct(n,EQUIPO.length)}%"></i></span></span>`}
+    </button>`;
+  }).join("")}`;
+}
+
+function encuestasCoord(){
+  const e = ENCUESTAS[0], r = e.resultados;
+  return `
+  <div class="cabecera"><div>
+    <h1>Encuestas</h1>
+    <p>Resultados agregados. Las respuestas abiertas se muestran sin identificar a quién las escribió.</p>
+  </div>
+  <div class="acciones"><button class="btn btn-p" data-accion="nueva-encuesta">Crear una encuesta</button></div></div>
+
+  <div class="tablero">
+    <div class="kpi"><b>${e.respondidas}/${EQUIPO.length}</b><span>respondieron</span><small>${esc(e.cierra)}</small></div>
+    <div class="kpi"><b>3,6</b><span>promedio de comunicación</span><small>sobre 5</small></div>
+    <div class="kpi"><b>${ENCUESTAS.length}</b><span>encuestas del ciclo</span><small>1 abierta</small></div>
+  </div>
+
+  <div class="lienzo" style="max-width:100%">
+    <h2 style="font-size:22px;margin-bottom:18px">${esc(e.titulo)}</h2>
+    <div class="resultado">
+      <h4>Comunicación entre Coordinación y el área (1 a 5)</h4>
+      ${r.escala.map(([et,n]) => `<div class="barra-r"><span class="et">${et}</span>
+        <span class="bar"><i style="width:${pct(n,e.respondidas)}%"></i></span><span class="n">${n}</span></div>`).join("")}
+    </div>
+    <div class="resultado">
+      <h4>Lo que más necesitan</h4>
+      ${r.opciones.map(([et,n]) => `<div class="barra-r"><span class="et">${esc(et)}</span>
+        <span class="bar"><i style="width:${pct(n,e.respondidas)}%"></i></span><span class="n">${n}</span></div>`).join("")}
+    </div>
+    <div class="resultado">
+      <h4>Respuestas abiertas</h4>
+      ${r.citas.map(c => `<div class="cita">${esc(c)}</div>`).join("")}
+    </div>
+    <div class="acciones"><button class="btn btn-s" data-accion="exportar">Exportar a planilla</button>
+      <button class="btn btn-s" data-accion="capsulizar">Convertir en cápsula</button></div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER
+   ═══════════════════════════════════════════════ */
+function pintar(){
+  const p = PERFIL[estado.rol];
+  $("#logo-colegio").textContent = CONFIG.COLEGIO.toUpperCase();
+  $("#p-nom").textContent = p.nom; $("#p-det").textContent = p.det; $("#p-av").textContent = p.av;
+  document.querySelectorAll("#rolcambio button").forEach(b => b.classList.toggle("on", b.dataset.rol === estado.rol));
+
+  const pend = CAPSULAS.filter(k => !k.futura && REGISTRO[k.id][YO] !== "si").length;
+  const activa = estado.vista === "capsula" ? "capsulas" : estado.vista === "encuesta" ? "encuestas" : estado.vista;
+  $("#pestanas").innerHTML = PESTANAS[estado.rol].map(([k,r]) =>
+    `<button data-vista="${k}" class="${activa===k?"on":""}">${r}${
+      (estado.rol==="docente" && k==="capsulas" && pend) ? `<span class="pin">${pend}</span>` : ""}</button>`).join("");
+
+  const V = { capsulas:misCapsulas, capsula:leerCapsula, encuestas: estado.rol==="docente"?misEncuestas:encuestasCoord,
+              encuesta:responderEncuesta, historial:miHistorial, seguimiento:seguimiento, biblioteca:biblioteca };
+  $("#cuerpo").innerHTML = (V[estado.vista] || misCapsulas)();
+  window.scrollTo({ top:0, behavior:"instant" });
+}
+
+/* ═══════════════════════════════════════════════
+   EVENTOS
+   ═══════════════════════════════════════════════ */
+document.addEventListener("click", e => {
+  const t = e.target;
+
+  const r = t.closest("[data-rol]");
+  if (r){ estado.rol = r.dataset.rol; estado.vista = r.dataset.rol === "docente" ? "capsulas" : "seguimiento"; pintar(); return; }
+
+  const v = t.closest("[data-vista]");
+  if (v){ estado.vista = v.dataset.vista; estado.respuesta = null; estado.acepta = false; pintar(); return; }
+
+  const a = t.closest("[data-abrir]");
+  if (a){ estado.capsula = a.dataset.abrir; estado.vista = "capsula"; estado.respuesta = null; estado.acepta = false; pintar(); return; }
+
+  const en = t.closest("[data-encuesta]");
+  if (en){ estado.encuesta = en.dataset.encuesta; estado.vista = "encuesta"; estado.borrador = {}; pintar(); return; }
+
+  const op = t.closest("[data-op]");
+  if (op){ estado.respuesta = Number(op.dataset.op); pintar(); return; }
+
+  const ac = t.closest("[data-acepta]");
+  if (ac){ estado.acepta = !estado.acepta; pintar(); return; }
+
+  const rp = t.closest("[data-resp]");
+  if (rp){ estado.borrador[rp.dataset.resp] = rp.dataset.valor; pintar(); return; }
+
+  const ed = t.closest("[data-editar]");
+  if (ed){ tostada("Se abre el editor de la cápsula, con su contenido y su chequeo."); return; }
+
+  const acc = t.closest("[data-accion]");
+  if (acc) accion(acc.dataset.accion);
+});
+
+document.addEventListener("input", e => {
+  const l = e.target.closest("[data-libre]");
+  if (l) estado.borrador[l.dataset.libre] = l.value;
+});
+
+function accion(cual){
+  if (cual === "confirmar"){
+    const k = CAPSULAS.find(x => x.id === estado.capsula);
+    const bien = estado.respuesta === k.chequeo.ok;
+    REGISTRO[k.id][YO] = "si";
+    k.hechas++;
+    estado.vista = "capsulas"; pintar();
+    tostada(bien ? "Confirmada. Queda registrada con fecha y hora."
+                 : "Confirmada. La respuesta elegida no era la esperada; volvé al material cuando puedas.");
+  }
+  else if (cual === "enviar-encuesta"){
+    const e = ENCUESTAS.find(x => x.id === estado.encuesta);
+    e.abierta = false; e.cierra = "Respondida por vos"; e.respondidas++;
+    estado.vista = "encuestas"; pintar();
+    tostada("Respuestas enviadas. Se agregan al total, sin tu nombre.");
+  }
+  else if (cual === "recordar"){ tostada("Recordatorio enviado solo a quienes no confirmaron."); }
+  else if (cual === "exportar"){ tostada("Se descarga en planilla, con fecha y hora de cada confirmación."); }
+  else if (cual === "capsulizar"){ tostada("Se crea una cápsula a partir de lo que el equipo pidió en la encuesta."); }
+  else if (cual === "cerrar"){ cerrarModal(); }
+  else if (cual === "nueva-capsula"){
+    abrirModal(`
+      <h2>Nueva cápsula</h2>
+      <div class="sub">Material breve más una confirmación. Cinco a siete minutos es el largo que la gente completa.</div>
+      <div class="campo"><label for="c-tit">Título</label><input id="c-tit" placeholder="Ej.: Cómo damos una devolución que sirva"></div>
+      <div class="campo"><label for="c-res">Resumen</label><input id="c-res" placeholder="Una línea, la que se ve en el fichero"></div>
+      <div class="dupla">
+        <div class="campo"><label for="c-tipo">Tipo</label>
+          <select id="c-tipo"><option>Práctica de aula</option><option>Protocolo</option>
+          <option>Acuerdo institucional</option><option>Convivencia</option><option>Administrativo</option></select></div>
+        <div class="campo"><label for="c-min">Minutos</label><input id="c-min" type="number" value="5" min="1"></div>
+      </div>
+      <div class="campo"><label for="c-cuerpo">Contenido</label><textarea id="c-cuerpo" placeholder="El texto de la cápsula. Se puede sumar video y material adjunto."></textarea></div>
+      <div class="campo"><label for="c-preg">Situación de chequeo</label><input id="c-preg" placeholder="Un caso a resolver, no una pregunta de memoria"></div>
+      <div class="dupla">
+        <div class="campo"><label for="c-dest">Destinatarios</label>
+          <select id="c-dest"><option>Todo el equipo</option><option>Solo Secundaria</option>
+          <option>Solo Primaria</option><option>Solo Inicial</option><option>Equipo directivo</option></select></div>
+        <div class="campo"><label for="c-pub">Se publica</label><input id="c-pub" type="date"></div>
+      </div>
+      <div class="acciones"><button class="btn btn-p" data-accion="guardar-capsula">Publicar</button>
+        <button class="btn btn-s" data-accion="cerrar">Cancelar</button></div>`);
+  }
+  else if (cual === "guardar-capsula"){
+    const tit = $("#c-tit").value.trim();
+    if (!tit){ tostada("Poné un título para publicarla."); $("#c-tit").focus(); return; }
+    const id = "k" + Date.now().toString().slice(-5);
+    const nueva = { id, mes:hoy.getMonth(), titulo:tit,
+      resumen:$("#c-res").value.trim() || "Sin resumen.", autor:PERFIL.coordinacion.det,
+      min:Number($("#c-min").value)||5, tipo:$("#c-tipo").value,
+      cuerpo:[$("#c-cuerpo").value.trim() || "Contenido pendiente de carga."], recursos:[],
+      chequeo:{ p:$("#c-preg").value.trim() || "¿Leíste el material?", op:["Sí","No"], ok:0 }, hechas:0 };
+    CAPSULAS.push(nueva);
+    REGISTRO[id] = {}; EQUIPO.forEach(p => REGISTRO[id][p] = "no");
+    cerrarModal(); estado.vista = "biblioteca"; pintar();
+    tostada("Cápsula publicada. El equipo la ve en su fichero.");
+  }
+  else if (cual === "nueva-encuesta"){
+    abrirModal(`
+      <h2>Nueva encuesta</h2>
+      <div class="sub">Misma mecánica que una cápsula, sin material adelante. Las respuestas llegan agregadas.</div>
+      <div class="campo"><label for="e-tit">Título</label><input id="e-tit" placeholder="Ej.: Clima de trabajo · corte de mitad de año"></div>
+      <div class="campo"><label for="e-p1">Pregunta 1 · escala de 1 a 5</label><input id="e-p1" placeholder="¿Cómo calificarías…?"></div>
+      <div class="campo"><label for="e-p2">Pregunta 2 · opción múltiple</label><input id="e-p2" placeholder="¿Qué necesitás con más urgencia?"></div>
+      <div class="campo"><label for="e-p3">Pregunta 3 · respuesta abierta</label><input id="e-p3" placeholder="Una cosa que cambiarías…"></div>
+      <div class="dupla">
+        <div class="campo"><label for="e-dest">Destinatarios</label>
+          <select id="e-dest"><option>Todo el equipo</option><option>Solo Secundaria</option><option>Solo Primaria</option></select></div>
+        <div class="campo"><label for="e-cierre">Cierra el</label><input id="e-cierre" type="date"></div>
+      </div>
+      <div class="acciones"><button class="btn btn-p" data-accion="guardar-encuesta">Publicar</button>
+        <button class="btn btn-s" data-accion="cerrar">Cancelar</button></div>`);
+  }
+  else if (cual === "guardar-encuesta"){
+    const tit = $("#e-tit").value.trim();
+    if (!tit){ tostada("Poné un título para publicarla."); $("#e-tit").focus(); return; }
+    ENCUESTAS.unshift({ id:"e"+Date.now().toString().slice(-4), titulo:tit, cierra:"Abierta", abierta:true,
+      respondidas:0, preguntas:[
+        { t:"escala", p:$("#e-p1").value.trim() || "Valorá del 1 al 5", min:1, max:5 },
+        { t:"opciones", p:$("#e-p2").value.trim() || "Elegí una opción", op:["Opción A","Opción B","Opción C"] },
+        { t:"abierta", p:$("#e-p3").value.trim() || "Comentarios" }
+      ], resultados:{ escala:[], opciones:[], citas:[] }});
+    cerrarModal(); pintar();
+    tostada("Encuesta publicada. El equipo ya la ve.");
+  }
+}
+
+pintar();
+</script>
+</body>
+</html>

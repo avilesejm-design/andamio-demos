@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Directivo | Andamio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --grafito:#131417;
+    --panel:#1C1D21;
+    --panel-alto:#232429;
+    --panel-linea:#2E2F35;
+    --amarillo:#E8B93E;
+    --bordo:#7A1E2C;
+    --bordo-suave:#9A3444;
+    --blanco:#F5F3EF;
+    --texto:#F5F3EF;
+    --texto-tenue:#8D8E94;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(232,185,62,0.05), transparent 60%),
+      radial-gradient(ellipse 800px 500px at 100% 10%, rgba(122,30,44,0.10), transparent 55%),
+      var(--grafito);
+    color:var(--texto);
+    font-family:'Archivo',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  h1,h2{font-family:'Archivo',sans-serif; margin:0;}
+
+  header.membrete{
+    padding:24px 48px;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:16px;
+    border-bottom:1px solid var(--panel-linea);
+  }
+  .membrete-left{display:flex; align-items:center; gap:14px;}
+  .marca-badge{
+    width:40px; height:40px; border-radius:12px;
+    background:linear-gradient(145deg, var(--bordo), var(--bordo-suave));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px; color:var(--amarillo);
+  }
+  .membrete-kicker{font-size:10.5px; letter-spacing:2.5px; text-transform:uppercase; color:var(--texto-tenue); font-weight:600;}
+  .membrete-title{font-size:18px; font-weight:600; margin-top:3px;}
+  .membrete-right{text-align:right; font-size:12px; color:var(--texto-tenue); font-family:'IBM Plex Mono',monospace;}
+  .membrete-right strong{color:var(--texto); display:block; font-size:13px; font-weight:600; font-family:'Archivo',sans-serif;}
+  .status-dot{display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--amarillo); margin-right:7px; box-shadow:0 0 8px var(--amarillo);}
+
+  main{max-width:1160px; margin:0 auto; padding:44px 48px 100px;}
+
+  /* ---------- LECTURA PRINCIPAL ---------- */
+  .visor{
+    position:relative;
+    border-radius:20px;
+    background:linear-gradient(160deg, var(--panel-alto), var(--panel));
+    border:1px solid var(--panel-linea);
+    padding:8px;
+    margin-bottom:40px;
+    box-shadow:0 20px 50px -20px rgba(0,0,0,0.5);
+  }
+  .visor::before{
+    content:'';
+    position:absolute; inset:0; border-radius:20px; padding:1px;
+    background:linear-gradient(160deg, rgba(232,185,62,0.35), transparent 40%, rgba(122,30,44,0.4));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+    pointer-events:none;
+  }
+  .hero{
+    display:grid; grid-template-columns:1fr 1px 1fr 1px 1fr; gap:0;
+    padding:28px 32px;
+  }
+  .hero-div{background:var(--panel-linea);}
+  .hero-cell{padding:6px 30px;}
+  .hero-cell:first-child{padding-left:0;}
+  .hero-cell:last-child{padding-right:0;}
+  .hero-eyebrow{font-size:10.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--texto-tenue); font-weight:600; margin-bottom:12px;}
+  .hero-num{font-family:'IBM Plex Mono',monospace; font-size:46px; font-weight:600; line-height:1; color:var(--texto);}
+  .hero-num small{font-size:20px; color:var(--texto-tenue); font-weight:400;}
+  .hero-delta{font-size:11.5px; margin-top:10px; font-weight:500; color:var(--amarillo); font-family:'IBM Plex Mono',monospace;}
+  @media (max-width:760px){
+    .hero{grid-template-columns:1fr; gap:20px; padding:26px;}
+    .hero-div{display:none;}
+    .hero-cell{padding:0 !important; border-bottom:1px solid var(--panel-linea); padding-bottom:18px !important;}
+    .hero-cell:last-child{border-bottom:none;}
+  }
+
+  /* ---------- ACORDEÓN ---------- */
+  .acordeon{display:flex; flex-direction:column; gap:12px;}
+  .modulo{
+    border-radius:16px;
+    background:var(--panel);
+    border:1px solid var(--panel-linea);
+    overflow:hidden;
+    transition:border-color .25s ease, box-shadow .25s ease;
+  }
+  .modulo.abierto{
+    border-color:rgba(232,185,62,0.25);
+    box-shadow:0 16px 40px -18px rgba(0,0,0,0.55);
+  }
+  .modulo-head{
+    display:grid;
+    grid-template-columns:34px 1fr auto 28px;
+    align-items:center;
+    gap:18px;
+    padding:20px 24px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .modulo-idx{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--texto-tenue);
+    width:34px; height:34px; border-radius:10px; background:var(--panel-alto);
+    display:flex; align-items:center; justify-content:center;
+    transition:background .25s ease, color .25s ease;
+  }
+  .modulo.abierto .modulo-idx{background:var(--bordo); color:var(--amarillo);}
+  .modulo-titulos{min-width:0;}
+  .modulo-titulos h2{font-size:15px; font-weight:600;}
+  .modulo-sub{font-size:11.5px; color:var(--texto-tenue); margin-top:2px;}
+  .modulo-preview{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--amarillo);
+    white-space:nowrap; text-align:right; transition:opacity .2s ease;
+  }
+  .modulo.abierto .modulo-preview{opacity:0;}
+  .chevron{
+    width:28px; height:28px; border-radius:50%; background:var(--panel-alto);
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .3s ease, background .25s ease;
+  }
+  .modulo.abierto .chevron{transform:rotate(180deg); background:var(--bordo);}
+  .chevron svg{width:11px; height:11px;}
+  .chevron svg path{stroke:var(--texto-tenue);}
+  .modulo.abierto .chevron svg path{stroke:var(--amarillo);}
+
+  .modulo-wrap{display:grid; grid-template-rows:0fr; transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1);}
+  .modulo.abierto .modulo-wrap{grid-template-rows:1fr;}
+  .modulo-inner{overflow:hidden;}
+  .modulo-body{padding:6px 24px 28px; border-top:1px solid var(--panel-linea); margin-top:2px; padding-top:24px;}
+
+  /* asistencia */
+  .asistencia-split{display:grid; grid-template-columns:140px 1fr; gap:32px; align-items:center;}
+  @media (max-width:650px){ .asistencia-split{grid-template-columns:1fr;} }
+  .lectura-grande{font-family:'IBM Plex Mono',monospace; font-size:42px; font-weight:600;}
+  .lectura-grande small{font-size:19px; color:var(--texto-tenue);}
+  .lectura-caption{font-size:11.5px; color:var(--texto-tenue); margin-top:6px;}
+
+  .medidor{margin-top:28px;}
+  .medidor-track{position:relative; height:20px; background:var(--grafito); border-radius:10px; overflow:hidden;}
+  .medidor-fill{position:absolute; top:0; left:0; bottom:0; border-radius:10px;}
+  .medidor-leyenda{display:flex; gap:26px; margin-top:14px; font-size:12px; color:var(--texto-tenue); font-family:'IBM Plex Mono',monospace;}
+  .medidor-leyenda strong{color:var(--texto);}
+  .sw{display:inline-block; width:8px; height:8px; border-radius:3px; margin-right:7px; vertical-align:middle;}
+
+  /* ranking */
+  .rank-row{
+    display:grid; grid-template-columns:190px 1fr 46px; align-items:center; gap:16px;
+    padding:11px 0;
+  }
+  .rank-materia{font-size:13px;}
+  .rank-track{height:6px; background:var(--grafito); border-radius:4px;}
+  .rank-fill{height:100%; border-radius:4px;}
+  .rank-pct{text-align:right; font-size:12px; color:var(--texto-tenue); font-family:'IBM Plex Mono',monospace;}
+
+  /* avisos */
+  .memo-row{
+    display:grid; grid-template-columns:88px 1fr; gap:20px;
+    padding:14px 0; border-bottom:1px solid var(--panel-linea);
+  }
+  .memo-row:last-child{border-bottom:none; padding-bottom:0;}
+  .memo-row:first-child{padding-top:0;}
+  .memo-tag{
+    font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.5px;
+    padding:4px 0;
+  }
+  .memo-row.urgente .memo-tag{color:var(--bordo-suave);}
+  .memo-row.institucional .memo-tag{color:var(--amarillo);}
+  .memo-row.novedad .memo-tag{color:var(--texto);}
+  .memo-row h4{font-size:14.5px; font-weight:600; margin:0 0 5px;}
+  .memo-row p{font-size:12.5px; color:var(--texto-tenue); margin:0 0 6px; line-height:1.55;}
+  .memo-meta{font-size:11px; color:var(--texto-tenue); font-family:'IBM Plex Mono',monospace;}
+
+  /* agenda */
+  .agenda-row{
+    display:grid; grid-template-columns:56px 1fr auto; gap:18px; align-items:center;
+    padding:13px 0; border-bottom:1px solid var(--panel-linea);
+  }
+  .agenda-row:last-child{border-bottom:none; padding-bottom:0;}
+  .agenda-row:first-child{padding-top:0;}
+  .agenda-day{
+    font-family:'IBM Plex Mono',monospace; text-align:center; background:var(--panel-alto);
+    border-radius:10px; padding:6px 0;
+  }
+  .agenda-day .n{font-size:17px; font-weight:600; line-height:1; display:block;}
+  .agenda-day .m{font-size:9px; color:var(--texto-tenue); letter-spacing:1px;}
+  .agenda-title{font-size:13px;}
+  .agenda-title .sub{display:block; font-size:11.5px; color:var(--texto-tenue); margin-top:2px;}
+  .agenda-tag{font-size:10.5px; font-weight:600; letter-spacing:.3px; padding:5px 12px; border-radius:20px; white-space:nowrap;}
+  .agenda-tag.reunion{background:rgba(232,185,62,0.14); color:var(--amarillo);}
+  .agenda-tag.academico{background:rgba(245,243,239,0.10); color:var(--texto);}
+  .agenda-tag.admin{background:rgba(141,142,148,0.14); color:var(--texto-tenue);}
+
+  .soon-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .soon-pill{
+    border-radius:20px; border:1px solid var(--panel-linea); padding:8px 16px;
+    color:var(--texto-tenue); font-size:12px;
+  }
+
+  .demo-badge{
+    position:fixed; bottom:20px; right:20px;
+    background:var(--amarillo); color:#241900; font-weight:600; font-size:11px;
+    padding:8px 15px; border-radius:20px; letter-spacing:.4px; text-transform:uppercase;
+    box-shadow:0 8px 20px rgba(0,0,0,0.35);
+  }
+  @media (max-width:600px){
+    header.membrete, main{padding-left:22px; padding-right:22px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="membrete">
+  <div class="membrete-left">
+    <div class="marca-badge">AN</div>
+    <div>
+      <div class="membrete-kicker">Andamio · Panel Directivo</div>
+      <div class="membrete-title">Sala de Mando</div>
+    </div>
+  </div>
+  <div class="membrete-right">
+    <strong><span class="status-dot"></span>Dirección General</strong>
+    <span id="today-date"></span>
+  </div>
+</header>
+
+<main>
+
+  <div class="visor">
+    <div class="hero">
+      <div class="hero-cell">
+        <div class="hero-eyebrow">Matrícula</div>
+        <div class="hero-num mono">842</div>
+        <div class="hero-delta">↑ 3.2% vs. ciclo anterior</div>
+      </div>
+      <div class="hero-div"></div>
+      <div class="hero-cell">
+        <div class="hero-eyebrow">Asistencia promedio</div>
+        <div class="hero-num mono">94<small>%</small></div>
+        <div class="hero-delta">↑ 1.1 pts vs. mes anterior</div>
+      </div>
+      <div class="hero-div"></div>
+      <div class="hero-cell">
+        <div class="hero-eyebrow">Índice institucional</div>
+        <div class="hero-num mono">91<small>/100</small></div>
+        <div class="hero-delta">↑ 4 pts vs. trimestre anterior</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acordeon" id="acordeon">
+
+    <div class="modulo abierto" data-modulo>
+      <div class="modulo-head" data-toggle>
+        <div class="modulo-idx mono">01</div>
+        <div class="modulo-titulos">
+          <h2>Asistencia y matrícula</h2>
+          <div class="modulo-sub">Últimos 6 meses</div>
+        </div>
+        <div class="modulo-preview">94% · 842 alumnos</div>
+        <div class="chevron"><svg viewBox="0 0 12 8" fill="none"><path d="M1 1L6 6L11 1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="modulo-wrap"><div class="modulo-inner"><div class="modulo-body">
+        <div class="asistencia-split">
+          <div>
+            <div class="lectura-grande mono">94<small>%</small></div>
+            <div class="lectura-caption">Lectura de septiembre</div>
+          </div>
+          <svg viewBox="0 0 560 140" width="100%" height="140">
+            <line x1="0" y1="35" x2="560" y2="35" stroke="rgba(245,243,239,0.05)"/>
+            <line x1="0" y1="75" x2="560" y2="75" stroke="rgba(245,243,239,0.05)"/>
+            <line x1="0" y1="115" x2="560" y2="115" stroke="rgba(245,243,239,0.05)"/>
+            <polyline points="20,75 110,58 200,90 290,48 380,55 470,32 540,36"
+                      fill="none" stroke="#E8B93E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="#E8B93E">
+              <circle cx="20" cy="75" r="3"/><circle cx="110" cy="58" r="3"/><circle cx="200" cy="90" r="3"/>
+              <circle cx="290" cy="48" r="3"/><circle cx="380" cy="55" r="3"/><circle cx="470" cy="32" r="3"/><circle cx="540" cy="36" r="4.5"/>
+            </g>
+            <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#8D8E94">
+              <text x="10" y="135">ABR</text><text x="100" y="135">MAY</text><text x="190" y="135">JUN</text>
+              <text x="280" y="135">JUL</text><text x="370" y="135">AGO</text><text x="455" y="135">SEP</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="medidor">
+          <div class="lectura-caption" style="margin-bottom:10px;">Distribución de matrícula por nivel</div>
+          <div class="medidor-track">
+            <div class="medidor-fill" style="width:60%; background:#E8B93E;"></div>
+          </div>
+          <div class="medidor-leyenda">
+            <span><i class="sw" style="background:#E8B93E;"></i>Primaria — <strong>505</strong> (60%)</span>
+            <span><i class="sw" style="background:#7A1E2C;"></i>Secundaria — <strong>337</strong> (40%)</span>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="modulo" data-modulo>
+      <div class="modulo-head" data-toggle>
+        <div class="modulo-idx mono">02</div>
+        <div class="modulo-titulos">
+          <h2>Avance de planificación</h2>
+          <div class="modulo-sub">% cargado sobre lo esperado, por área</div>
+        </div>
+        <div class="modulo-preview">74% promedio</div>
+        <div class="chevron"><svg viewBox="0 0 12 8" fill="none"><path d="M1 1L6 6L11 1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="modulo-wrap"><div class="modulo-inner"><div class="modulo-body">
+        <div class="rank-row">
+          <div class="rank-materia">Ciencias Naturales</div>
+          <div class="rank-track"><div class="rank-fill" style="width:89%; background:#E8B93E;"></div></div>
+          <div class="rank-pct">89%</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-materia">Lengua / Language Arts</div>
+          <div class="rank-track"><div class="rank-fill" style="width:85%; background:#E8B93E;"></div></div>
+          <div class="rank-pct">85%</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-materia">Matemática</div>
+          <div class="rank-track"><div class="rank-fill" style="width:70%; background:#E8B93E;"></div></div>
+          <div class="rank-pct">70%</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-materia">Ciencias Sociales / Social Studies</div>
+          <div class="rank-track"><div class="rank-fill" style="width:51%; background:#7A1E2C;"></div></div>
+          <div class="rank-pct">51%</div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="modulo" data-modulo>
+      <div class="modulo-head" data-toggle>
+        <div class="modulo-idx mono">03</div>
+        <div class="modulo-titulos">
+          <h2>Avisos y comunicados</h2>
+          <div class="modulo-sub">Registro reciente</div>
+        </div>
+        <div class="modulo-preview">3 activos · 1 urgente</div>
+        <div class="chevron"><svg viewBox="0 0 12 8" fill="none"><path d="M1 1L6 6L11 1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="modulo-wrap"><div class="modulo-inner"><div class="modulo-body">
+        <div class="memo-row urgente">
+          <div class="memo-tag">Urgente</div>
+          <div>
+            <h4>Entrega de planificación anual</h4>
+            <p>Quedan 3 días para que los coordinadores carguen la planificación anual pendiente de 2 áreas.</p>
+            <div class="memo-meta">Vence el 20/02</div>
+          </div>
+        </div>
+        <div class="memo-row institucional">
+          <div class="memo-tag">Institucional</div>
+          <div>
+            <h4>Reunión general de familias</h4>
+            <p>Se confirmó la reunión general de familias para el inicio de ciclo lectivo, con transmisión híbrida.</p>
+            <div class="memo-meta">27/02 · 19:00</div>
+          </div>
+        </div>
+        <div class="memo-row novedad">
+          <div class="memo-tag">Novedad</div>
+          <div>
+            <h4>Onboarding de nuevo staff</h4>
+            <p>Ingresaron 4 docentes nuevos este mes — su avance de onboarding ya está disponible en el panel.</p>
+            <div class="memo-meta">Hace 2 días</div>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="modulo" data-modulo>
+      <div class="modulo-head" data-toggle>
+        <div class="modulo-idx mono">04</div>
+        <div class="modulo-titulos">
+          <h2>Agenda</h2>
+          <div class="modulo-sub">Próximos eventos</div>
+        </div>
+        <div class="modulo-preview">Próximo: 18 FEB</div>
+        <div class="chevron"><svg viewBox="0 0 12 8" fill="none"><path d="M1 1L6 6L11 1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="modulo-wrap"><div class="modulo-inner"><div class="modulo-body">
+        <div class="agenda-row">
+          <div class="agenda-day"><span class="n">18</span><span class="m">FEB</span></div>
+          <div class="agenda-title">Reunión de departamento<span class="sub">Coordinadores de nivel — sala de reuniones</span></div>
+          <div class="agenda-tag reunion">Reunión</div>
+        </div>
+        <div class="agenda-row">
+          <div class="agenda-day"><span class="n">20</span><span class="m">FEB</span></div>
+          <div class="agenda-title">Entrega de planificación anual<span class="sub">Todas las áreas</span></div>
+          <div class="agenda-tag admin">Administrativo</div>
+        </div>
+        <div class="agenda-row">
+          <div class="agenda-day"><span class="n">24</span><span class="m">FEB</span></div>
+          <div class="agenda-title">Inicio de clases — Nivel Secundario<span class="sub">1er año</span></div>
+          <div class="agenda-tag academico">Académico</div>
+        </div>
+        <div class="agenda-row">
+          <div class="agenda-day"><span class="n">27</span><span class="m">FEB</span></div>
+          <div class="agenda-title">Reunión general de familias<span class="sub">19:00 hs — modalidad híbrida</span></div>
+          <div class="agenda-tag reunion">Reunión</div>
+        </div>
+        <div class="agenda-row">
+          <div class="agenda-day"><span class="n">06</span><span class="m">MAR</span></div>
+          <div class="agenda-title">Primer corte de planificación por unidad<span class="sub">Revisión de coordinación</span></div>
+          <div class="agenda-tag academico">Académico</div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="modulo" data-modulo>
+      <div class="modulo-head" data-toggle>
+        <div class="modulo-idx mono">05</div>
+        <div class="modulo-titulos">
+          <h2>Otros módulos</h2>
+          <div class="modulo-sub">A definir con el colegio</div>
+        </div>
+        <div class="modulo-preview">4 en desarrollo</div>
+        <div class="chevron"><svg viewBox="0 0 12 8" fill="none"><path d="M1 1L6 6L11 1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="modulo-wrap"><div class="modulo-inner"><div class="modulo-body">
+        <div class="soon-row">
+          <span class="soon-pill">Asistencia y licencias</span>
+          <span class="soon-pill">Indicadores académicos</span>
+          <span class="soon-pill">Facturación y cuotas</span>
+          <span class="soon-pill">Legajos digitales</span>
+        </div>
+      </div></div></div>
+    </div>
+
+  </div>
+</main>
+
+<div class="demo-badge">Vista de demostración</div>
+
+<script>
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('es-AR', { day:'numeric', month:'long', year:'numeric' });
+
+document.querySelectorAll('[data-toggle]').forEach(head => {
+  head.addEventListener('click', () => {
+    const modulo = head.closest('[data-modulo]');
+    modulo.classList.toggle('abierto');
+  });
+});
+</script>
+</body>
+</html>

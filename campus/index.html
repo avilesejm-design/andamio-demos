@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus · Colegio Modelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────
+   ANDAMIO · CAMPUS VIRTUAL
+   Template genérico. Editar CONFIG y DATOS.
+   ───────────────────────────────────────────── */
+:root{
+  --papel:#F2F4EF;
+  --carta:#FFFFFF;
+  --tinta:#16211D;
+  --tinta-2:#4C5B55;
+  --tinta-3:#8B9791;
+  --pizarra:#1C453A;
+  --pizarra-2:#2B6B57;
+  --tiza:#D8E7DC;
+  --ambar:#E0A03A;
+  --carmin:#BF4257;
+  --indigo:#4C63A8;
+  --borde:#DEE3D9;
+  --borde-2:#EAEEE6;
+  --r-l:22px;
+  --r-m:16px;
+  --r-s:10px;
+  --sombra:0 1px 2px rgba(22,33,29,.04), 0 8px 24px -12px rgba(22,33,29,.14);
+  --rail:264px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--papel);
+  color:var(--tinta);
+  font-family:'Instrument Sans',system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,.display{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:600;line-height:1.12;letter-spacing:-.02em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+a{color:inherit}
+:focus-visible{outline:2.5px solid var(--pizarra-2);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ── Estructura ─────────────────────────────── */
+.app{display:flex;min-height:100dvh}
+
+.rail{
+  width:var(--rail);flex:0 0 var(--rail);
+  background:var(--pizarra);color:var(--tiza);
+  padding:22px 16px 18px;
+  display:flex;flex-direction:column;gap:26px;
+  position:sticky;top:0;height:100dvh;
+}
+.marca{display:flex;align-items:center;gap:11px;padding:0 8px}
+.marca svg{flex:0 0 34px}
+.marca b{font-family:'Bricolage Grotesque';font-size:17px;font-weight:600;letter-spacing:-.02em;display:block;color:#fff}
+.marca span{font-size:12px;color:rgba(216,231,220,.62);display:block;margin-top:-2px}
+
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:12px;
+  color:rgba(216,231,220,.78);font-size:14.5px;font-weight:500;
+  text-align:left;width:100%;transition:background .16s,color .16s;
+}
+.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button.on{background:rgba(255,255,255,.13);color:#fff}
+.nav button .ic{width:19px;height:19px;flex:0 0 19px;opacity:.9}
+.nav .pin{margin-left:auto;background:var(--ambar);color:#2A1E06;font-size:11.5px;font-weight:600;
+  padding:1px 7px;border-radius:20px;line-height:1.5}
+
+.rail-pie{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.switch{background:rgba(0,0,0,.22);border-radius:13px;padding:4px;display:flex;gap:3px}
+.switch button{flex:1;padding:7px 8px;border-radius:10px;font-size:13px;font-weight:500;color:rgba(216,231,220,.7)}
+.switch button.on{background:var(--tiza);color:var(--pizarra)}
+.yo{display:flex;align-items:center;gap:10px;padding:6px 8px}
+.yo .av{width:34px;height:34px;border-radius:11px;background:var(--pizarra-2);color:#fff;
+  display:grid;place-items:center;font-size:13px;font-weight:600;flex:0 0 34px}
+.yo div b{display:block;font-size:13.5px;color:#fff;font-weight:500}
+.yo div span{display:block;font-size:12px;color:rgba(216,231,220,.6)}
+
+.lienzo{flex:1;min-width:0;padding:34px 40px 90px;max-width:1180px}
+
+/* ── Encabezado de vista ────────────────────── */
+.cabecera{margin-bottom:26px}
+.fecha{font-size:13.5px;color:var(--tinta-3);margin-bottom:6px}
+.cabecera h1{font-size:34px}
+.cabecera p{color:var(--tinta-2);margin-top:7px;max-width:60ch}
+
+/* ── Riel del día ───────────────────────────── */
+.dia{display:grid;grid-template-columns:1fr 340px;gap:30px;align-items:start}
+.riel{position:relative;padding-left:62px}
+.riel::before{content:"";position:absolute;left:53px;top:8px;bottom:8px;width:2px;background:var(--borde)}
+.bloque{position:relative;margin-bottom:10px}
+.bloque .hora{position:absolute;left:-62px;top:15px;width:44px;text-align:right;
+  font-size:12.5px;color:var(--tinta-3);font-variant-numeric:tabular-nums}
+.bloque .punto{position:absolute;left:-10px;top:22px;width:11px;height:11px;border-radius:50%;
+  background:var(--papel);border:2px solid var(--borde)}
+.tarjeta-bloque{
+  background:var(--carta);border:1px solid var(--borde-2);border-radius:var(--r-m);
+  padding:14px 17px;display:flex;align-items:center;gap:14px;
+}
+.tarjeta-bloque .lomo{width:4px;align-self:stretch;border-radius:4px;flex:0 0 4px}
+.tarjeta-bloque b{font-size:15.5px;font-weight:600;display:block}
+.tarjeta-bloque small{color:var(--tinta-3);font-size:13px}
+.bloque.pasado .tarjeta-bloque{background:transparent;border-color:transparent;opacity:.5}
+.bloque.pasado .punto{background:var(--borde)}
+.bloque.ahora .punto{background:var(--carmin);border-color:var(--carmin);box-shadow:0 0 0 5px rgba(191,66,87,.14)}
+.bloque.ahora .tarjeta-bloque{
+  background:var(--pizarra);border-color:var(--pizarra);color:#fff;padding:18px 20px;
+  flex-direction:column;align-items:stretch;gap:12px;box-shadow:var(--sombra);
+}
+.bloque.ahora .tarjeta-bloque small{color:rgba(216,231,220,.72)}
+.ahora-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ahora-top b{font-size:20px;font-family:'Bricolage Grotesque';letter-spacing:-.02em}
+.vivo{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#fff;
+  background:rgba(255,255,255,.14);padding:3px 9px;border-radius:20px;white-space:nowrap}
+.vivo i{width:6px;height:6px;border-radius:50%;background:#FF8DA1;animation:latir 2.4s ease-in-out infinite}
+@keyframes latir{0%,100%{opacity:1}50%{opacity:.25}}
+.barra{height:4px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--tiza);border-radius:4px;transition:width .6s ease}
+.ahora-pie{display:flex;justify-content:space-between;font-size:12.5px;color:rgba(216,231,220,.72)}
+.linea-ahora{position:absolute;left:-62px;right:0;height:1px;background:var(--carmin);opacity:.35}
+.linea-ahora span{position:absolute;left:0;top:-8px;font-size:11px;color:var(--carmin);
+  background:var(--papel);padding-right:6px;font-variant-numeric:tabular-nums}
+
+/* ── Columna lateral ────────────────────────── */
+.aparte{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--carta);border:1px solid var(--borde-2);border-radius:var(--r-l);padding:18px 19px}
+.panel h3{font-size:15px;margin-bottom:2px}
+.panel .sub{font-size:13px;color:var(--tinta-3);margin-bottom:14px}
+
+.pendiente{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--borde-2);align-items:flex-start}
+.pendiente:first-of-type{border-top:none;padding-top:2px}
+.plazo{flex:0 0 52px;text-align:center;border-radius:11px;padding:5px 2px;background:var(--papel)}
+.plazo b{display:block;font-family:'Bricolage Grotesque';font-size:17px;line-height:1.1}
+.plazo span{display:block;font-size:10.5px;color:var(--tinta-3);text-transform:lowercase}
+.plazo.urge{background:rgba(191,66,87,.1);color:var(--carmin)}
+.plazo.urge span{color:var(--carmin);opacity:.75}
+.pendiente .qué b{display:block;font-size:14.5px;font-weight:500;line-height:1.35}
+.pendiente .qué small{color:var(--tinta-3);font-size:12.5px}
+
+.aviso{padding:12px 0;border-top:1px solid var(--borde-2)}
+.aviso:first-of-type{border-top:none;padding-top:0}
+.aviso b{font-size:14px;font-weight:600;display:block}
+.aviso p{font-size:13.5px;color:var(--tinta-2);margin-top:3px}
+.aviso small{font-size:12px;color:var(--tinta-3)}
+
+/* ── Materias ───────────────────────────────── */
+.lista-materias{display:flex;flex-direction:column;gap:10px}
+.materia{
+  display:flex;align-items:center;gap:16px;width:100%;text-align:left;
+  background:var(--carta);border:1px solid var(--borde-2);border-radius:var(--r-m);
+  padding:16px 18px;transition:border-color .16s,transform .16s;
+}
+.materia:hover{border-color:var(--borde);transform:translateX(2px)}
+.materia .lomo{width:5px;align-self:stretch;border-radius:5px;flex:0 0 5px;min-height:44px}
+.materia .info{flex:1;min-width:0}
+.materia .info b{font-size:16.5px;font-family:'Bricolage Grotesque';font-weight:600;letter-spacing:-.01em;display:block}
+.materia .info small{color:var(--tinta-3);font-size:13px}
+.materia .estado{text-align:right;flex:0 0 auto}
+.materia .estado b{display:block;font-size:14px;font-weight:600}
+.materia .estado small{font-size:12px;color:var(--tinta-3)}
+.avance{width:96px;height:5px;background:var(--borde-2);border-radius:5px;overflow:hidden;margin-top:7px;margin-left:auto}
+.avance i{display:block;height:100%;border-radius:5px}
+
+/* ── Curso ──────────────────────────────────── */
+.volver{display:inline-flex;align-items:center;gap:7px;color:var(--tinta-3);font-size:13.5px;margin-bottom:14px}
+.volver:hover{color:var(--tinta)}
+.portada{border-radius:var(--r-l);padding:26px 28px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden}
+.portada::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;
+  border-radius:50%;background:rgba(255,255,255,.08)}
+.portada h1{font-size:30px}
+.portada p{opacity:.82;margin-top:6px;font-size:14.5px}
+.portada .datos{display:flex;gap:22px;margin-top:18px;position:relative;z-index:1}
+.portada .datos div b{display:block;font-family:'Bricolage Grotesque';font-size:19px}
+.portada .datos div span{font-size:12.5px;opacity:.75}
+
+.pestanas{display:flex;gap:4px;border-bottom:1px solid var(--borde);margin-bottom:22px;overflow-x:auto}
+.pestanas button{padding:10px 14px;font-size:14.5px;color:var(--tinta-3);font-weight:500;
+  border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.pestanas button.on{color:var(--pizarra);border-bottom-color:var(--pizarra)}
+
+.publicacion{background:var(--carta);border:1px solid var(--borde-2);border-radius:var(--r-m);padding:18px 20px;margin-bottom:12px}
+.publicacion .quien{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.publicacion .quien .av{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  color:#fff;font-size:13px;font-weight:600;flex:0 0 36px}
+.publicacion .quien b{font-size:14.5px;font-weight:600;display:block}
+.publicacion .quien small{font-size:12.5px;color:var(--tinta-3)}
+.publicacion p{color:var(--tinta-2);font-size:14.5px}
+.adjunto{display:inline-flex;align-items:center;gap:9px;margin-top:12px;padding:9px 13px;
+  border:1px solid var(--borde);border-radius:var(--r-s);font-size:13.5px;background:var(--papel)}
+
+/* ── Trabajos ───────────────────────────────── */
+.trabajo{
+  display:flex;align-items:center;gap:15px;width:100%;text-align:left;
+  background:var(--carta);border:1px solid var(--borde-2);border-radius:var(--r-m);
+  padding:15px 18px;margin-bottom:9px;transition:border-color .16s;
+}
+.trabajo:hover{border-color:var(--borde)}
+.trabajo .ico{width:40px;height:40px;border-radius:13px;flex:0 0 40px;display:grid;place-items:center;
+  background:var(--papel)}
+.trabajo .cuerpo{flex:1;min-width:0}
+.trabajo .cuerpo b{display:block;font-size:15.5px;font-weight:600}
+.trabajo .cuerpo small{color:var(--tinta-3);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;
+  padding:4px 11px;border-radius:20px;white-space:nowrap}
+.chip.pendiente-c{background:rgba(224,160,58,.15);color:#8A5D0C}
+.chip.entregado{background:rgba(43,107,87,.13);color:var(--pizarra)}
+.chip.atrasado{background:rgba(191,66,87,.12);color:var(--carmin)}
+.chip.corregido{background:rgba(76,99,168,.12);color:var(--indigo)}
+.nota-grande{font-family:'Bricolage Grotesque';font-size:21px;font-weight:600;line-height:1}
+.nota-grande span{font-size:12px;color:var(--tinta-3);font-weight:400}
+
+/* ── Notas ──────────────────────────────────── */
+.boletin{background:var(--carta);border:1px solid var(--borde-2);border-radius:var(--r-l);overflow:hidden}
+.fila-nota{display:flex;align-items:center;gap:16px;padding:16px 20px;border-top:1px solid var(--borde-2)}
+.fila-nota:first-child{border-top:none}
+.fila-nota .lomo{width:4px;height:34px;border-radius:4px;flex:0 0 4px}
+.fila-nota .nom{flex:1;min-width:0}
+.fila-nota .nom b{font-size:15px;font-weight:500;display:block}
+.fila-nota .nom small{color:var(--tinta-3);font-size:12.5px}
+.escala{width:150px;height:7px;background:var(--borde-2);border-radius:7px;overflow:hidden}
+.escala i{display:block;height:100%;border-radius:7px}
+.prom{font-family:'Bricolage Grotesque';font-size:20px;font-weight:600;width:44px;text-align:right}
+
+/* ── Corrección (docente) ───────────────────── */
+.alumno-fila{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--borde-2)}
+.alumno-fila:first-of-type{border-top:none}
+.alumno-fila .av{width:34px;height:34px;border-radius:11px;background:var(--papel);
+  display:grid;place-items:center;font-size:12.5px;font-weight:600;flex:0 0 34px;color:var(--tinta-2)}
+.alumno-fila .nom{flex:1;min-width:0}
+.alumno-fila .nom b{display:block;font-size:14.5px;font-weight:500}
+.alumno-fila .nom small{font-size:12.5px;color:var(--tinta-3)}
+.calif{width:64px;padding:7px 10px;border:1px solid var(--borde);border-radius:var(--r-s);
+  text-align:center;font-weight:600;background:var(--carta)}
+.calif:disabled{opacity:.45}
+
+/* ── Botones / varios ───────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;
+  font-size:14.5px;font-weight:500;transition:opacity .16s,background .16s}
+.btn-p{background:var(--pizarra);color:#fff}
+.btn-p:hover{background:#173B32}
+.btn-s{background:var(--carta);border:1px solid var(--borde);color:var(--tinta)}
+.btn-s:hover{background:var(--papel)}
+.btn-f{background:rgba(255,255,255,.16);color:#fff}
+.btn-f:hover{background:rgba(255,255,255,.26)}
+.acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.vacio{text-align:center;padding:46px 20px;color:var(--tinta-3)}
+.vacio b{display:block;font-family:'Bricolage Grotesque';font-size:17px;color:var(--tinta);margin-bottom:5px}
+
+/* ── Modal ──────────────────────────────────── */
+.telon{position:fixed;inset:0;background:rgba(15,26,22,.42);backdrop-filter:blur(3px);
+  display:grid;place-items:center;padding:20px;z-index:60}
+.modal{background:var(--carta);border-radius:var(--r-l);padding:26px 28px;width:min(520px,100%);
+  max-height:86dvh;overflow:auto;box-shadow:0 30px 70px -20px rgba(15,26,22,.4);
+  animation:subir .22s cubic-bezier(.2,.7,.3,1)}
+@keyframes subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.modal h2{font-size:22px;margin-bottom:4px}
+.modal .sub{color:var(--tinta-3);font-size:13.5px;margin-bottom:20px}
+.campo{margin-bottom:15px}
+.campo label{display:block;font-size:13px;color:var(--tinta-2);margin-bottom:6px;font-weight:500}
+.campo input,.campo textarea,.campo select{
+  width:100%;padding:11px 13px;border:1px solid var(--borde);border-radius:var(--r-s);
+  background:var(--papel);font-size:14.5px}
+.campo textarea{min-height:110px;resize:vertical}
+.subida{border:1.5px dashed var(--borde);border-radius:var(--r-m);padding:20px;text-align:center;
+  color:var(--tinta-3);font-size:13.5px;background:var(--papel)}
+.subida:hover{border-color:var(--pizarra-2);color:var(--pizarra)}
+
+/* ── Aviso flotante ─────────────────────────── */
+.tostada{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;
+  background:var(--pizarra);color:#fff;padding:12px 20px;border-radius:14px;font-size:14px;
+  box-shadow:0 16px 40px -12px rgba(15,26,22,.5);animation:subir .2s ease}
+
+/* ── Barra inferior móvil ───────────────────── */
+.movil{display:none}
+
+@media (max-width:1040px){
+  .dia{grid-template-columns:1fr}
+  .lienzo{padding:28px 26px 96px}
+}
+@media (max-width:820px){
+  .rail{display:none}
+  .lienzo{padding:22px 18px 104px;max-width:100%}
+  .cabecera h1{font-size:27px}
+  .movil{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:var(--pizarra);padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+    justify-content:space-around;
+  }
+  .movil button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:6px 2px;color:rgba(216,231,220,.65);font-size:11px;border-radius:12px}
+  .movil button.on{color:#fff}
+  .movil .ic{width:20px;height:20px}
+  .encabezado-movil{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .riel{padding-left:52px}
+  .riel::before{left:43px}
+  .bloque .hora{left:-52px;width:36px}
+  .escala{width:80px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ── Barra lateral ───────────────────────── -->
+  <aside class="rail">
+    <div class="marca">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <rect width="34" height="34" rx="10" fill="#2B6B57"/>
+        <path d="M10 25V11M24 25V11M10 15.5h14M10 20.5h14" stroke="#EAF3EC" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <b>Campus</b>
+        <span id="marca-colegio">Colegio Modelo</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav"></nav>
+
+    <div class="rail-pie">
+      <div class="switch" id="switch-rol">
+        <button data-rol="alumno">Alumna</button>
+        <button data-rol="docente">Docente</button>
+      </div>
+      <div class="yo">
+        <div class="av" id="yo-av">SM</div>
+        <div>
+          <b id="yo-nombre">—</b>
+          <span id="yo-detalle">—</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="lienzo" id="lienzo"></main>
+</div>
+
+<nav class="movil" id="movil"></nav>
+<div id="capa"></div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   1. CONFIGURACIÓN  ·  editar por colegio
+   ═══════════════════════════════════════════════ */
+const CONFIG = {
+  NOMBRE_COLEGIO: "Colegio Modelo",
+  ESCALA_MAX: 10,          // nota máxima (10 en Argentina, 100 en otras escalas)
+  JORNADA: { inicio: 7*60+45, fin: 15*60+30 },
+  HORA_DEMO: 10*60+22      // hora simulada si se abre fuera del horario escolar
+};
+
+/* ═══════════════════════════════════════════════
+   2. DATOS DE DEMO
+   ═══════════════════════════════════════════════ */
+const hoy = new Date();
+const enDias = n => { const d = new Date(hoy); d.setDate(d.getDate()+n); d.setHours(23,59,0,0); return d; };
+
+const MATERIAS = [
+  { id:"eng", nombre:"English Literature", docente:"Ms. Karen Doyle",     aula:"Aula 12", color:"#2B6B57", avance:72 },
+  { id:"mat", nombre:"Matemática",          docente:"Prof. Julián Ferrer", aula:"Aula 8",  color:"#4C63A8", avance:64 },
+  { id:"his", nombre:"Historia",            docente:"Prof. Valeria Iriarte",aula:"Aula 5", color:"#8A4B6B", avance:81 },
+  { id:"bio", nombre:"Biología",            docente:"Prof. Marina Sosa",   aula:"Lab. 2",  color:"#5E7A2E", avance:58 },
+  { id:"art", nombre:"Artes Visuales",      docente:"Prof. Tomás Rey",     aula:"Taller",  color:"#C07A2E", avance:90 }
+];
+const M = id => MATERIAS.find(m => m.id === id);
+
+const HORARIO = [
+  { desde:7*60+45,  hasta:9*60+5,   materiaId:"mat", tipo:"clase" },
+  { desde:9*60+15,  hasta:10*60+35, materiaId:"eng", tipo:"clase" },
+  { desde:10*60+35, hasta:10*60+55, materiaId:null,  tipo:"recreo", titulo:"Recreo largo" },
+  { desde:10*60+55, hasta:12*60+15, materiaId:"bio", tipo:"clase" },
+  { desde:12*60+15, hasta:13*60,    materiaId:null,  tipo:"almuerzo", titulo:"Almuerzo" },
+  { desde:13*60,    hasta:14*60+20, materiaId:"his", tipo:"clase" },
+  { desde:14*60+20, hasta:15*60+30, materiaId:"art", tipo:"taller" }
+];
+
+const CURSO = [
+  "Sofía Miranda","Bruno Alcaraz","Delfina Ponce","Ignacio Vera","Camila Ledesma",
+  "Tobías Grimaldi","Renata Ojeda","Facundo Ibarra","Malena Duarte","Joaquín Sanz"
+];
+
+let TRABAJOS = [
+  { id:"t1", materiaId:"eng", titulo:"Ensayo comparativo: dos narradores", tipo:"Ensayo",
+    consigna:"Elegí dos de los cuentos leídos en clase y compará cómo cada narrador condiciona lo que el lector puede saber. Entre 600 y 800 palabras, en inglés.",
+    vence:enDias(1), puntos:10, estado:"pendiente", nota:null },
+  { id:"t2", materiaId:"mat", titulo:"Guía 7: funciones cuadráticas", tipo:"Guía",
+    consigna:"Resolvé los ejercicios 1 a 14. Se corrige el procedimiento, no solo el resultado.",
+    vence:enDias(3), puntos:10, estado:"pendiente", nota:null },
+  { id:"t3", materiaId:"bio", titulo:"Informe de laboratorio: ósmosis en papa", tipo:"Informe",
+    consigna:"Informe con hipótesis, materiales, procedimiento, tabla de datos y conclusión. Incluí las fotos del práctico.",
+    vence:enDias(-1), puntos:10, estado:"atrasado", nota:null },
+  { id:"t4", materiaId:"his", titulo:"Línea de tiempo: entreguerras", tipo:"Producción",
+    consigna:"Armá una línea de tiempo con quince hitos entre 1919 y 1939 y justificá por qué elegiste cinco de ellos.",
+    vence:enDias(5), puntos:10, estado:"entregado", nota:null },
+  { id:"t5", materiaId:"art", titulo:"Bocetos serie retrato", tipo:"Producción",
+    consigna:"Tres bocetos a lápiz del mismo rostro con distinta fuente de luz.",
+    vence:enDias(-6), puntos:10, estado:"corregido", nota:9 },
+  { id:"t6", materiaId:"eng", titulo:"Reading log · semana 6", tipo:"Registro",
+    consigna:"Registro de lectura semanal con dos citas comentadas.",
+    vence:enDias(-9), puntos:10, estado:"corregido", nota:8 }
+];
+
+/* entregas por trabajo, para la vista docente */
+const ENTREGAS = {};
+TRABAJOS.forEach((t,ti) => {
+  ENTREGAS[t.id] = CURSO.map((nom,i) => ({
+    alumno: nom,
+    entregado: (i + ti) % 4 !== 0,
+    nota: t.estado === "corregido" ? [9,8,7,10,8,6,9,7,8,9][i] : null
+  }));
+});
+
+const PUBLICACIONES = {
+  eng:[
+    { autor:"Ms. Karen Doyle", cuando:"Hace 2 horas", texto:"Subí la guía de lectura para el ensayo. Presten atención a la sección sobre narradores no confiables: la mitad de la consigna se juega ahí.", adjunto:"Guía de lectura · PDF" },
+    { autor:"Ms. Karen Doyle", cuando:"Ayer", texto:"Quienes todavía no eligieron los dos cuentos, avísenme antes del jueves así lo vemos juntas." }
+  ],
+  mat:[{ autor:"Prof. Julián Ferrer", cuando:"Hace 5 horas", texto:"En la guía 7, el ejercicio 11 tiene un error de tipeo: donde dice x² − 4x + 7, va + 4. Corregido en el archivo nuevo.", adjunto:"Guía 7 (v2) · PDF" }],
+  his:[{ autor:"Prof. Valeria Iriarte", cuando:"Hace 1 día", texto:"La línea de tiempo se puede entregar en papel o digital. Si la hacen digital, cualquier herramienta sirve." }],
+  bio:[{ autor:"Prof. Marina Sosa", cuando:"Hace 3 días", texto:"Las fotos del práctico están en la carpeta compartida del curso.", adjunto:"Fotos práctico ósmosis · Carpeta" }],
+  art:[{ autor:"Prof. Tomás Rey", cuando:"Hace 4 días", texto:"Traigan lápices 2B y 6B para la clase del viernes." }]
+};
+
+const MATERIAL = {
+  eng:[["Antología de cuentos · unidad 3","PDF · 2,4 MB"],["Rúbrica de ensayo","PDF · 180 KB"],["Clase grabada: narradores","Video · 41 min"]],
+  mat:[["Guía 7 (v2)","PDF · 900 KB"],["Resumen: forma canónica","PDF · 320 KB"]],
+  his:[["Cronología 1919–1939","PDF · 1,1 MB"],["Mapa de Europa 1937","Imagen"]],
+  bio:[["Protocolo de laboratorio","PDF · 540 KB"],["Planilla de datos","Hoja de cálculo"]],
+  art:[["Referencias de iluminación","Carpeta"]]
+};
+
+const AVISOS = [
+  { titulo:"Salida educativa · 5.º año", texto:"Autorización firmada hasta el viernes en Preceptoría.", cuando:"Hace 1 hora" },
+  { titulo:"Mesa de consulta de Matemática", texto:"Jueves 16:00, Aula 8. Sin inscripción previa.", cuando:"Ayer" },
+  { titulo:"Cierre del primer trimestre", texto:"Las notas se publican el último viernes del mes.", cuando:"Hace 3 días" }
+];
+
+/* ═══════════════════════════════════════════════
+   3. ESTADO
+   ═══════════════════════════════════════════════ */
+const estado = { rol:"alumno", vista:"hoy", materia:null, pestana:"muro", trabajo:null };
+
+const PERFIL = {
+  alumno:{ nombre:"Sofía Miranda", detalle:"5.º B · Turno mañana", iniciales:"SM" },
+  docente:{ nombre:"Ms. Karen Doyle", detalle:"English · 4.º y 5.º", iniciales:"KD" }
+};
+
+const NAV = {
+  alumno:[
+    ["hoy","Hoy","calendario"],
+    ["materias","Mis materias","libro"],
+    ["trabajos","Trabajos","tarea"],
+    ["notas","Calificaciones","grafico"],
+    ["claude","Asistente IA","grafico"]
+  ],
+  docente:[
+    ["hoy","Hoy","calendario"],
+    ["materias","Mis cursos","libro"],
+    ["trabajos","Para corregir","tarea"],
+    ["notas","Seguimiento","grafico"],
+    ["claude","Asistente IA","grafico"]
+  ]
+};
+
+const ICONOS = {
+  calendario:'<path d="M3 8h18M7 3v3m10-3v3M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/>',
+  libro:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15ZM20 17H6.5a2.5 2.5 0 0 0 0 5"/>',
+  tarea:'<path d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1Zm-1 12 2 2 5-5"/>',
+  grafico:'<path d="M4 20V10m6 10V4m6 16v-7m-12 7h18"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONOS[n]}</svg>`;
+
+/* ═══════════════════════════════════════════════
+   4. UTILIDADES
+   ═══════════════════════════════════════════════ */
+const $ = s => document.querySelector(s);
+const hhmm = m => `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+
+function ahoraMin(){
+  const d = new Date(), m = d.getHours()*60 + d.getMinutes();
+  return (m >= CONFIG.JORNADA.inicio && m <= CONFIG.JORNADA.fin) ? m : CONFIG.HORA_DEMO;
+}
+function diasHasta(fecha){
+  const a = new Date(); a.setHours(0,0,0,0);
+  const b = new Date(fecha); b.setHours(0,0,0,0);
+  return Math.round((b - a) / 86400000);
+}
+function plazoTexto(fecha){
+  const d = diasHasta(fecha);
+  if (d === 0) return "Vence hoy";
+  if (d === 1) return "Vence mañana";
+  if (d < 0)   return `Venció hace ${Math.abs(d)} ${Math.abs(d)===1?"día":"días"}`;
+  return `Vence en ${d} días`;
+}
+const iniciales = n => n.split(" ").map(p=>p[0]).slice(0,2).join("").toUpperCase();
+const escape = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function tostada(msg){
+  const vieja = $(".tostada"); if (vieja) vieja.remove();
+  const t = document.createElement("div");
+  t.className = "tostada"; t.textContent = msg; t.setAttribute("role","status");
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+function cerrarModal(){ $("#capa").innerHTML = ""; }
+function abrirModal(html){
+  $("#capa").innerHTML = `<div class="telon" id="telon"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  $("#telon").addEventListener("click", e => { if (e.target.id === "telon") cerrarModal(); });
+  const primero = $("#capa input, #capa textarea, #capa button");
+  if (primero) primero.focus();
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarModal(); });
+
+/* ═══════════════════════════════════════════════
+   5. VISTAS
+   ═══════════════════════════════════════════════ */
+function vistaHoy(){
+  const min = ahoraMin();
+  const d = new Date();
+  const saludo = estado.rol === "alumno"
+    ? `Hola, ${PERFIL.alumno.nombre.split(" ")[0]}`
+    : `Buen día, ${PERFIL.docente.nombre}`;
+  const bajada = estado.rol === "alumno"
+    ? "Tu día, en orden. Lo que está por vencer aparece primero."
+    : "Tus clases de hoy y lo que está esperando corrección.";
+
+  let riel = "", puestaLinea = false;
+  HORARIO.forEach(b => {
+    const mat = b.materiaId ? M(b.materiaId) : null;
+    const enCurso = min >= b.desde && min < b.hasta;
+    const pasado = min >= b.hasta;
+    const clase = enCurso ? "ahora" : (pasado ? "pasado" : "futuro");
+
+    let marca = "";
+    if (!pasado && !enCurso && !puestaLinea){
+      marca = `<div class="linea-ahora"><span>${hhmm(min)}</span></div>`;
+      puestaLinea = true;
+    }
+    if (enCurso) puestaLinea = true;
+
+    let tarjeta;
+    if (enCurso && mat){
+      const total = b.hasta - b.desde, pasadoMin = min - b.desde;
+      const restan = b.hasta - min;
+      const pie = estado.rol === "alumno"
+        ? `<span>${mat.docente}</span><span>Quedan ${restan} min</span>`
+        : `<span>${CURSO.length} alumnos · ${mat.aula}</span><span>Quedan ${restan} min</span>`;
+      tarjeta = `
+        <div class="tarjeta-bloque">
+          <div class="ahora-top">
+            <b>${escape(mat.nombre)}</b>
+            <span class="vivo"><i></i>En curso</span>
+          </div>
+          <div class="barra"><i style="width:${Math.round(pasadoMin/total*100)}%"></i></div>
+          <div class="ahora-pie">${pie}</div>
+          <div class="acciones">
+            ${estado.rol === "alumno"
+              ? `<button class="btn btn-f" data-ir="materia" data-id="${mat.id}">Abrir la clase</button>`
+              : `<button class="btn btn-f" data-accion="asistencia">Tomar asistencia</button>
+                 <button class="btn btn-f" data-ir="materia" data-id="${mat.id}">Abrir el curso</button>`}
+          </div>
+        </div>`;
+    } else if (mat){
+      tarjeta = `
+        <div class="tarjeta-bloque">
+          <div class="lomo" style="background:${mat.color}"></div>
+          <div style="flex:1;min-width:0">
+            <b>${escape(mat.nombre)}</b>
+            <small>${escape(estado.rol === "alumno" ? mat.docente : "5.º B")} · ${mat.aula}</small>
+          </div>
+          <small>${hhmm(b.desde)}–${hhmm(b.hasta)}</small>
+        </div>`;
+    } else {
+      tarjeta = `
+        <div class="tarjeta-bloque" style="background:transparent;border-style:dashed">
+          <div style="flex:1"><small>${escape(b.titulo)}</small></div>
+          <small>${hhmm(b.desde)}–${hhmm(b.hasta)}</small>
+        </div>`;
+    }
+
+    riel += `<div class="bloque ${clase}">${marca}
+      <span class="hora">${hhmm(b.desde)}</span>
+      <span class="punto"></span>
+      ${tarjeta}
+    </div>`;
+  });
+
+  /* columna lateral */
+  let lateral;
+  if (estado.rol === "alumno"){
+    const proximos = TRABAJOS
+      .filter(t => t.estado === "pendiente" || t.estado === "atrasado")
+      .sort((a,b) => a.vence - b.vence);
+    lateral = `
+      <div class="panel">
+        <h3>Por entregar</h3>
+        <div class="sub">${proximos.length} ${proximos.length===1?"trabajo abierto":"trabajos abiertos"}</div>
+        ${proximos.length ? proximos.map(t => {
+          const mat = M(t.materiaId), dd = diasHasta(t.vence);
+          const f = new Date(t.vence);
+          return `<button class="pendiente" data-ir="trabajo" data-id="${t.id}" style="width:100%;text-align:left">
+            <span class="plazo ${dd <= 1 ? "urge" : ""}"><b>${f.getDate()}</b><span>${MESES[f.getMonth()]}</span></span>
+            <span class="qué"><b>${escape(t.titulo)}</b><small>${escape(mat.nombre)} · ${plazoTexto(t.vence)}</small></span>
+          </button>`;
+        }).join("") : `<div class="vacio" style="padding:20px"><b>Nada pendiente</b>Volvé a mirar cuando se publique algo nuevo.</div>`}
+      </div>
+      <div class="panel">
+        <h3>Del colegio</h3>
+        <div class="sub">Comunicados de esta semana</div>
+        ${AVISOS.map(a => `<div class="aviso"><b>${escape(a.titulo)}</b><p>${escape(a.texto)}</p><small>${a.cuando}</small></div>`).join("")}
+      </div>`;
+  } else {
+    const porCorregir = TRABAJOS.filter(t => t.estado !== "corregido");
+    const totalSinCorregir = porCorregir.reduce((n,t) =>
+      n + ENTREGAS[t.id].filter(e => e.entregado && e.nota === null).length, 0);
+    lateral = `
+      <div class="panel">
+        <h3>Esperando corrección</h3>
+        <div class="sub">${totalSinCorregir} entregas sin nota</div>
+        ${porCorregir.map(t => {
+          const sin = ENTREGAS[t.id].filter(e => e.entregado && e.nota === null).length;
+          if (!sin) return "";
+          return `<button class="pendiente" data-ir="corregir" data-id="${t.id}" style="width:100%;text-align:left">
+            <span class="plazo"><b>${sin}</b><span>sin ver</span></span>
+            <span class="qué"><b>${escape(t.titulo)}</b><small>${escape(M(t.materiaId).nombre)} · ${plazoTexto(t.vence)}</small></span>
+          </button>`;
+        }).join("")}
+        <div class="acciones"><button class="btn btn-s" data-accion="nuevo-trabajo">Crear un trabajo</button></div>
+      </div>
+      <div class="panel">
+        <h3>Del colegio</h3>
+        <div class="sub">Comunicados de esta semana</div>
+        ${AVISOS.map(a => `<div class="aviso"><b>${escape(a.titulo)}</b><p>${escape(a.texto)}</p><small>${a.cuando}</small></div>`).join("")}
+      </div>`;
+  }
+
+  return `
+    <div class="cabecera">
+      <div class="fecha">${DIAS[d.getDay()]} ${d.getDate()} de ${["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][d.getMonth()]}</div>
+      <h1>${escape(saludo)}</h1>
+      <p>${bajada}</p>
+    </div>
+    <div class="dia">
+      <div class="riel">${riel}</div>
+      <div class="aparte">${lateral}</div>
+    </div>`;
+}
+
+function vistaMaterias(){
+  const filas = MATERIAS.map(m => {
+    const abiertos = TRABAJOS.filter(t => t.materiaId === m.id && (t.estado === "pendiente" || t.estado === "atrasado")).length;
+    const sinCorregir = TRABAJOS.filter(t => t.materiaId === m.id)
+      .reduce((n,t) => n + ENTREGAS[t.id].filter(e => e.entregado && e.nota === null).length, 0);
+    const derecha = estado.rol === "alumno"
+      ? `<b>${abiertos ? abiertos + (abiertos===1?" pendiente":" pendientes") : "Al día"}</b>
+         <small>${m.avance}% del programa</small>
+         <div class="avance"><i style="width:${m.avance}%;background:${m.color}"></i></div>`
+      : `<b>${sinCorregir ? sinCorregir + " por corregir" : "Sin pendientes"}</b>
+         <small>${CURSO.length} alumnos</small>
+         <div class="avance"><i style="width:${m.avance}%;background:${m.color}"></i></div>`;
+    return `<button class="materia" data-ir="materia" data-id="${m.id}">
+      <span class="lomo" style="background:${m.color}"></span>
+      <span class="info"><b>${escape(m.nombre)}</b><small>${escape(estado.rol==="alumno" ? m.docente : "5.º B")} · ${m.aula}</small></span>
+      <span class="estado">${derecha}</span>
+    </button>`;
+  }).join("");
+
+  return `
+    <div class="cabecera">
+      <h1>${estado.rol === "alumno" ? "Mis materias" : "Mis cursos"}</h1>
+      <p>${estado.rol === "alumno"
+        ? "Cinco materias este trimestre. El porcentaje muestra cuánto del programa lleva dictado cada docente."
+        : "Un curso por materia. El número de la derecha es lo que tenés esperando."}</p>
+    </div>
+    <div class="lista-materias">${filas}</div>`;
+}
+
+function vistaMateria(){
+  const m = M(estado.materia);
+  const trabajos = TRABAJOS.filter(t => t.materiaId === m.id);
+  const pestanas = [["muro","Muro"],["trabajos","Trabajos"],["material","Material"],["personas","Personas"]];
+
+  let cuerpo = "";
+  if (estado.pestana === "muro"){
+    const pubs = PUBLICACIONES[m.id] || [];
+    cuerpo = (estado.rol === "docente"
+      ? `<button class="publicacion" style="width:100%;text-align:left;color:var(--tinta-3)" data-accion="publicar">Escribir algo para el curso…</button>` : "")
+      + pubs.map(p => `
+      <article class="publicacion">
+        <div class="quien">
+          <span class="av" style="background:${m.color}">${iniciales(p.autor)}</span>
+          <span><b>${escape(p.autor)}</b><small>${p.cuando}</small></span>
+        </div>
+        <p>${escape(p.texto)}</p>
+        ${p.adjunto ? `<div class="adjunto">📎 ${escape(p.adjunto)}</div>` : ""}
+      </article>`).join("");
+  }
+  else if (estado.pestana === "trabajos"){
+    cuerpo = (estado.rol === "docente"
+      ? `<div class="acciones" style="margin:0 0 14px"><button class="btn btn-p" data-accion="nuevo-trabajo">Crear un trabajo</button></div>` : "")
+      + (trabajos.length ? trabajos.map(t => filaTrabajo(t)).join("")
+      : `<div class="vacio"><b>Todavía no hay trabajos</b>Cuando el docente publique uno, aparece acá.</div>`);
+  }
+  else if (estado.pestana === "material"){
+    cuerpo = (MATERIAL[m.id] || []).map(([nom,meta]) => `
+      <div class="trabajo">
+        <span class="ico">📄</span>
+        <span class="cuerpo"><b>${escape(nom)}</b><small>${escape(meta)}</small></span>
+        <span class="chip entregado">Abrir</span>
+      </div>`).join("");
+  }
+  else {
+    cuerpo = `
+      <div class="panel">
+        <h3>Docente</h3>
+        <div class="sub">A cargo de la materia</div>
+        <div class="alumno-fila"><span class="av" style="background:${m.color};color:#fff">${iniciales(m.docente)}</span>
+          <span class="nom"><b>${escape(m.docente)}</b><small>${escape(m.nombre)}</small></span></div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h3>Curso 5.º B</h3>
+        <div class="sub">${CURSO.length} alumnos</div>
+        ${CURSO.map(a => `<div class="alumno-fila"><span class="av">${iniciales(a)}</span>
+          <span class="nom"><b>${escape(a)}</b></span></div>`).join("")}
+      </div>`;
+  }
+
+  const entregadosPct = Math.round(trabajos.filter(t => t.estado !== "pendiente" && t.estado !== "atrasado").length / Math.max(trabajos.length,1) * 100);
+
+  return `
+    <button class="volver" data-ir="materias">← ${estado.rol === "alumno" ? "Mis materias" : "Mis cursos"}</button>
+    <div class="portada" style="background:${m.color}">
+      <h1>${escape(m.nombre)}</h1>
+      <p>${escape(estado.rol === "alumno" ? m.docente : "5.º B · " + m.aula)}</p>
+      <div class="datos">
+        <div><b>${m.avance}%</b><span>del programa</span></div>
+        <div><b>${trabajos.length}</b><span>trabajos</span></div>
+        <div><b>${estado.rol === "alumno" ? entregadosPct + "%" : CURSO.length}</b><span>${estado.rol === "alumno" ? "entregado" : "alumnos"}</span></div>
+      </div>
+    </div>
+    <div class="pestanas">${pestanas.map(([k,r]) =>
+      `<button data-pestana="${k}" class="${estado.pestana===k?"on":""}">${r}</button>`).join("")}</div>
+    ${cuerpo}`;
+}
+
+function filaTrabajo(t, conMateria){
+  const m = M(t.materiaId);
+  const etiquetas = { pendiente:["pendiente-c","Pendiente"], entregado:["entregado","Entregado"],
+                      atrasado:["atrasado","Atrasado"], corregido:["corregido","Corregido"] };
+  const [cls,rot] = etiquetas[t.estado];
+  const derecha = estado.rol === "docente"
+    ? `<span style="text-align:right"><span class="nota-grande">${ENTREGAS[t.id].filter(e=>e.entregado).length}<span>/${CURSO.length}</span></span><br><small style="font-size:12px;color:var(--tinta-3)">entregaron</small></span>`
+    : (t.nota !== null
+      ? `<span style="text-align:right"><span class="nota-grande">${t.nota}<span>/${CONFIG.ESCALA_MAX}</span></span></span>`
+      : `<span class="chip ${cls}">${rot}</span>`);
+  return `<button class="trabajo" data-ir="${estado.rol==="docente"?"corregir":"trabajo"}" data-id="${t.id}">
+    <span class="ico" style="background:${m.color}1A;color:${m.color}">${t.tipo[0]}</span>
+    <span class="cuerpo"><b>${escape(t.titulo)}</b>
+      <small>${conMateria ? escape(m.nombre) + " · " : ""}${plazoTexto(t.vence)}</small></span>
+    ${derecha}
+  </button>`;
+}
+
+function vistaTrabajos(){
+  if (estado.rol === "docente"){
+    const conPendientes = TRABAJOS.filter(t => ENTREGAS[t.id].some(e => e.entregado && e.nota === null));
+    const resto = TRABAJOS.filter(t => !conPendientes.includes(t));
+    return `
+      <div class="cabecera">
+        <h1>Para corregir</h1>
+        <p>Ordenado por lo que más espera. Se corrige desde acá, sin abrir cada entrega de a una.</p>
+      </div>
+      ${conPendientes.map(t => filaTrabajo(t,true)).join("")}
+      ${resto.length ? `<h3 style="margin:26px 0 12px;font-size:16px">Ya corregidos</h3>${resto.map(t => filaTrabajo(t,true)).join("")}` : ""}`;
+  }
+  const abiertos = TRABAJOS.filter(t => t.estado==="pendiente" || t.estado==="atrasado").sort((a,b)=>a.vence-b.vence);
+  const cerrados = TRABAJOS.filter(t => t.estado==="entregado" || t.estado==="corregido");
+  return `
+    <div class="cabecera">
+      <h1>Trabajos</h1>
+      <p>Todo lo que te pidieron, de las cinco materias juntas.</p>
+    </div>
+    ${abiertos.length ? abiertos.map(t => filaTrabajo(t,true)).join("")
+      : `<div class="vacio"><b>Estás al día</b>No tenés trabajos abiertos.</div>`}
+    ${cerrados.length ? `<h3 style="margin:26px 0 12px;font-size:16px">Entregados</h3>${cerrados.map(t => filaTrabajo(t,true)).join("")}` : ""}`;
+}
+
+function vistaTrabajo(){
+  const t = TRABAJOS.find(x => x.id === estado.trabajo), m = M(t.materiaId);
+  const f = new Date(t.vence);
+  return `
+    <button class="volver" data-ir="trabajos">← Trabajos</button>
+    <div class="cabecera">
+      <div class="fecha">${escape(m.nombre)} · ${escape(m.docente)}</div>
+      <h1>${escape(t.titulo)}</h1>
+    </div>
+    <div class="panel" style="border-radius:var(--r-l)">
+      <div style="display:flex;gap:26px;flex-wrap:wrap;margin-bottom:18px">
+        <div><b style="display:block;font-family:'Bricolage Grotesque';font-size:18px">${f.getDate()} ${MESES[f.getMonth()]}</b><small style="color:var(--tinta-3)">${plazoTexto(t.vence)}</small></div>
+        <div><b style="display:block;font-family:'Bricolage Grotesque';font-size:18px">${t.puntos} puntos</b><small style="color:var(--tinta-3)">${escape(t.tipo)}</small></div>
+        <div><span class="chip ${{pendiente:"pendiente-c",entregado:"entregado",atrasado:"atrasado",corregido:"corregido"}[t.estado]}">${{pendiente:"Pendiente",entregado:"Entregado",atrasado:"Atrasado",corregido:"Corregido"}[t.estado]}</span></div>
+      </div>
+      <p style="color:var(--tinta-2)">${escape(t.consigna)}</p>
+      ${t.nota !== null ? `
+        <div style="margin-top:20px;padding:16px 18px;background:var(--papel);border-radius:var(--r-m);display:flex;align-items:center;gap:16px">
+          <span class="nota-grande" style="font-size:30px">${t.nota}<span>/${CONFIG.ESCALA_MAX}</span></span>
+          <span style="color:var(--tinta-2);font-size:14px">Corregido por ${escape(m.docente)}. Buen manejo de la consigna; cuidá la ortografía en las citas.</span>
+        </div>` : ""}
+      ${(t.estado === "pendiente" || t.estado === "atrasado") ? `
+        <div class="acciones"><button class="btn btn-p" data-accion="entregar">Entregar trabajo</button></div>` : ""}
+      ${t.estado === "entregado" ? `
+        <div class="acciones"><button class="btn btn-s" data-accion="desentregar">Retirar la entrega</button></div>` : ""}
+    </div>`;
+}
+
+function vistaCorregir(){
+  const t = TRABAJOS.find(x => x.id === estado.trabajo), m = M(t.materiaId);
+  const lista = ENTREGAS[t.id];
+  const entregaron = lista.filter(e => e.entregado).length;
+  const sinNota = lista.filter(e => e.entregado && e.nota === null).length;
+  return `
+    <button class="volver" data-ir="trabajos">← Para corregir</button>
+    <div class="cabecera">
+      <div class="fecha">${escape(m.nombre)} · 5.º B</div>
+      <h1>${escape(t.titulo)}</h1>
+      <p>${entregaron} de ${CURSO.length} entregaron · ${sinNota} sin nota</p>
+    </div>
+    <div class="panel">
+      ${lista.map((e,i) => `
+        <div class="alumno-fila">
+          <span class="av">${iniciales(e.alumno)}</span>
+          <span class="nom"><b>${escape(e.alumno)}</b>
+            <small>${e.entregado ? "Entregado" : "Sin entregar"}</small></span>
+          <input class="calif" type="number" min="0" max="${CONFIG.ESCALA_MAX}" step="1"
+            value="${e.nota ?? ""}" data-nota="${i}" ${e.entregado ? "" : "disabled"}
+            aria-label="Nota de ${escape(e.alumno)}" placeholder="–">
+        </div>`).join("")}
+      <div class="acciones">
+        <button class="btn btn-p" data-accion="guardar-notas">Guardar notas</button>
+        <button class="btn btn-s" data-accion="devolver">Devolver al curso</button>
+      </div>
+    </div>`;
+}
+
+function vistaNotas(){
+  if (estado.rol === "docente"){
+    const filas = CURSO.map((a,i) => {
+      const notas = TRABAJOS.map(t => ENTREGAS[t.id][i].nota).filter(n => n !== null);
+      const prom = notas.length ? (notas.reduce((s,n)=>s+n,0)/notas.length) : null;
+      const pct = prom ? prom/CONFIG.ESCALA_MAX*100 : 0;
+      const color = prom === null ? "var(--borde)" : (prom < 6 ? "var(--carmin)" : prom < 8 ? "var(--ambar)" : "var(--pizarra-2)");
+      return `<div class="fila-nota">
+        <span class="lomo" style="background:${color}"></span>
+        <span class="nom"><b>${escape(a)}</b><small>${notas.length} trabajos calificados</small></span>
+        <span class="escala"><i style="width:${pct}%;background:${color}"></i></span>
+        <span class="prom">${prom ? prom.toFixed(1) : "–"}</span>
+      </div>`;
+    }).join("");
+    return `
+      <div class="cabecera">
+        <h1>Seguimiento del curso</h1>
+        <p>Promedio por alumno en English, 5.º B. La barra usa la escala del colegio sobre ${CONFIG.ESCALA_MAX}.</p>
+      </div>
+      <div class="boletin">${filas}</div>`;
+  }
+
+  const filas = MATERIAS.map(m => {
+    const notas = TRABAJOS.filter(t => t.materiaId === m.id && t.nota !== null).map(t => t.nota);
+    const base = notas.length ? notas.reduce((s,n)=>s+n,0)/notas.length : (7 + (m.avance % 3) * 0.7);
+    const pct = base/CONFIG.ESCALA_MAX*100;
+    return `<div class="fila-nota">
+      <span class="lomo" style="background:${m.color}"></span>
+      <span class="nom"><b>${escape(m.nombre)}</b><small>${notas.length || 3} notas cargadas</small></span>
+      <span class="escala"><i style="width:${pct}%;background:${m.color}"></i></span>
+      <span class="prom">${base.toFixed(1)}</span>
+    </div>`;
+  }).join("");
+  const general = MATERIAS.reduce((s,m) => {
+    const notas = TRABAJOS.filter(t => t.materiaId === m.id && t.nota !== null).map(t => t.nota);
+    return s + (notas.length ? notas.reduce((a,n)=>a+n,0)/notas.length : (7 + (m.avance % 3) * 0.7));
+  },0) / MATERIAS.length;
+
+  return `
+    <div class="cabecera">
+      <h1>Calificaciones</h1>
+      <p>Primer trimestre. El promedio general se actualiza cada vez que un docente devuelve un trabajo.</p>
+    </div>
+    <div class="panel" style="margin-bottom:14px;display:flex;align-items:center;gap:20px">
+      <span class="nota-grande" style="font-size:44px">${general.toFixed(1)}<span style="font-size:14px">/${CONFIG.ESCALA_MAX}</span></span>
+      <span style="color:var(--tinta-2);font-size:14.5px">Promedio general del trimestre, sobre ${MATERIAS.length} materias.</span>
+    </div>
+    <div class="boletin">${filas}</div>`;
+}
+
+function vistaClaude(){
+  return `
+    <div class="cabecera">
+      <div class="fecha">Asistente · Asistente IA</div>
+      <h1>Asistente IA</h1>
+      <p>El asistente de IA está disponible para ayudarte con dudas de clase, ideas de trabajo y revisión de consignas.</p>
+    </div>
+    <div class="panel" style="margin-bottom:14px">
+      <h3>Estado del asistente</h3>
+      <div class="sub">Disponible en esta sesión</div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0 4px">
+        <span style="width:12px;height:12px;border-radius:50%;background:#2B6B57;display:inline-block;box-shadow:0 0 0 6px rgba(43,107,87,.12)"></span>
+        <b style="font-size:15px">Conectado</b>
+      </div>
+      <p style="margin-top:10px;color:var(--tinta-2)">Puedes usar Asistente IA para resumir textos, generar explicaciones, ayudar con redacciones o responder dudas rápidas de la materia.</p>
+    </div>
+    <div class="panel">
+      <h3>Acciones rápidas</h3>
+      <div class="sub">Sugerencias útiles para el día</div>
+      <div class="aviso"><b>Explicación de lectura</b><p>Pedile una síntesis o dudas sobre un texto asignado.</p></div>
+      <div class="aviso"><b>Revisión de redacción</b><p>Revisá ortografía, tono y estructura antes de entregar.</p></div>
+      <div class="aviso"><b>Planificación</b><p>Te ayuda a organizar tareas, entregas y repaso de materias.</p></div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   6. RENDER Y EVENTOS
+   ═══════════════════════════════════════════════ */
+function pintar(){
+  const p = PERFIL[estado.rol];
+  $("#marca-colegio").textContent = CONFIG.NOMBRE_COLEGIO;
+  $("#yo-nombre").textContent = p.nombre;
+  $("#yo-detalle").textContent = p.detalle;
+  $("#yo-av").textContent = p.iniciales;
+
+  document.querySelectorAll("#switch-rol button").forEach(b =>
+    b.classList.toggle("on", b.dataset.rol === estado.rol));
+
+  const pendientes = estado.rol === "alumno"
+    ? TRABAJOS.filter(t => t.estado === "pendiente" || t.estado === "atrasado").length
+    : TRABAJOS.reduce((n,t) => n + ENTREGAS[t.id].filter(e => e.entregado && e.nota === null).length, 0);
+
+  const activa = ["materia","trabajo"].includes(estado.vista) ? "materias"
+               : estado.vista === "corregir" ? "trabajos"
+               : estado.vista === "claude" ? "claude"
+               : estado.vista;
+
+  $("#nav").innerHTML = NAV[estado.rol].map(([k,rot,icono]) =>
+    `<button data-ir="${k}" class="${activa===k?"on":""}">${ic(icono)}${rot}
+      ${k === "trabajos" && pendientes ? `<span class="pin">${pendientes}</span>` : ""}</button>`).join("");
+
+  $("#movil").innerHTML = NAV[estado.rol].map(([k,rot,icono]) =>
+    `<button data-ir="${k}" class="${activa===k?"on":""}">${ic(icono)}<span>${rot.split(" ").pop()}</span></button>`).join("");
+
+  const vistas = { hoy:vistaHoy, materias:vistaMaterias, materia:vistaMateria,
+                   trabajos:vistaTrabajos, trabajo:vistaTrabajo, corregir:vistaCorregir, notas:vistaNotas, claude:vistaClaude };
+  $("#lienzo").innerHTML = (vistas[estado.vista] || vistaHoy)();
+  window.scrollTo({ top:0, behavior:"instant" });
+}
+
+function irA(vista, id){
+  if (vista === "materia"){ estado.materia = id; estado.pestana = "muro"; }
+  if (vista === "trabajo" || vista === "corregir") estado.trabajo = id;
+  estado.vista = vista;
+  pintar();
+}
+
+document.addEventListener("click", e => {
+  const rol = e.target.closest("#switch-rol button");
+  if (rol){ estado.rol = rol.dataset.rol; estado.vista = "hoy"; pintar(); return; }
+
+  const ir = e.target.closest("[data-ir]");
+  if (ir){ irA(ir.dataset.ir, ir.dataset.id); return; }
+
+  const pes = e.target.closest("[data-pestana]");
+  if (pes){ estado.pestana = pes.dataset.pestana; pintar(); return; }
+
+  const acc = e.target.closest("[data-accion]");
+  if (acc) accion(acc.dataset.accion);
+});
+
+function accion(cual){
+  const t = TRABAJOS.find(x => x.id === estado.trabajo);
+
+  if (cual === "entregar"){
+    abrirModal(`
+      <h2>Entregar trabajo</h2>
+      <div class="sub">${escape(t.titulo)} · ${plazoTexto(t.vence)}</div>
+      <div class="campo">
+        <label for="comentario">Comentario para el docente (opcional)</label>
+        <textarea id="comentario" placeholder="Ej.: adjunto el ensayo y las dos citas que elegí."></textarea>
+      </div>
+      <div class="campo">
+        <label>Archivos</label>
+        <button class="subida" style="width:100%" data-accion="adjuntar">Elegir un archivo o arrastrarlo acá</button>
+      </div>
+      <div class="acciones">
+        <button class="btn btn-p" data-accion="confirmar-entrega">Entregar</button>
+        <button class="btn btn-s" data-accion="cerrar">Cancelar</button>
+      </div>`);
+  }
+  else if (cual === "adjuntar"){ tostada("En la versión conectada, acá se abre el selector de archivos."); }
+  else if (cual === "confirmar-entrega"){
+    t.estado = "entregado"; cerrarModal(); pintar(); tostada("Trabajo entregado.");
+  }
+  else if (cual === "desentregar"){
+    t.estado = diasHasta(t.vence) < 0 ? "atrasado" : "pendiente"; pintar(); tostada("Entrega retirada. Podés volver a entregar.");
+  }
+  else if (cual === "guardar-notas"){
+    let cargadas = 0;
+    document.querySelectorAll("[data-nota]").forEach(inp => {
+      const i = Number(inp.dataset.nota), v = inp.value.trim();
+      ENTREGAS[t.id][i].nota = v === "" ? null : Math.max(0, Math.min(CONFIG.ESCALA_MAX, Number(v)));
+      if (v !== "") cargadas++;
+    });
+    pintar();
+    tostada(`${cargadas} ${cargadas===1?"nota guardada":"notas guardadas"}.`);
+  }
+  else if (cual === "devolver"){
+    const sinNota = ENTREGAS[t.id].filter(e => e.entregado && e.nota === null).length;
+    if (sinNota){ tostada(`Faltan ${sinNota} notas por cargar antes de devolver.`); return; }
+    t.estado = "corregido"; pintar(); tostada("Devuelto al curso. Los alumnos ya ven su nota.");
+  }
+  else if (cual === "nuevo-trabajo"){
+    abrirModal(`
+      <h2>Crear un trabajo</h2>
+      <div class="sub">Se publica en el muro del curso y aparece en la lista de cada alumno.</div>
+      <div class="campo"><label for="nt-tit">Título</label><input id="nt-tit" placeholder="Ej.: Ensayo comparativo"></div>
+      <div class="campo"><label for="nt-mat">Materia</label>
+        <select id="nt-mat">${MATERIAS.map(m => `<option value="${m.id}">${escape(m.nombre)}</option>`).join("")}</select></div>
+      <div class="campo"><label for="nt-con">Consigna</label><textarea id="nt-con" placeholder="Qué tienen que hacer y cómo se evalúa."></textarea></div>
+      <div class="campo"><label for="nt-dias">Vence en (días)</label><input id="nt-dias" type="number" value="7" min="1"></div>
+      <div class="acciones">
+        <button class="btn btn-p" data-accion="confirmar-trabajo">Publicar</button>
+        <button class="btn btn-s" data-accion="cerrar">Cancelar</button>
+      </div>`);
+  }
+  else if (cual === "confirmar-trabajo"){
+    const tit = $("#nt-tit").value.trim();
+    if (!tit){ tostada("Poné un título para publicarlo."); $("#nt-tit").focus(); return; }
+    const id = "t" + (TRABAJOS.length + 1) + Date.now().toString().slice(-3);
+    const nuevo = { id, materiaId:$("#nt-mat").value, titulo:tit, tipo:"Trabajo",
+      consigna:$("#nt-con").value.trim() || "Sin consigna escrita.",
+      vence:enDias(Number($("#nt-dias").value) || 7), puntos:CONFIG.ESCALA_MAX, estado:"pendiente", nota:null };
+    TRABAJOS.unshift(nuevo);
+    ENTREGAS[id] = CURSO.map(a => ({ alumno:a, entregado:false, nota:null }));
+    cerrarModal(); pintar(); tostada("Trabajo publicado.");
+  }
+  else if (cual === "publicar"){
+    abrirModal(`
+      <h2>Escribir al curso</h2>
+      <div class="sub">Lo ven los ${CURSO.length} alumnos de 5.º B.</div>
+      <div class="campo"><textarea id="pub-txt" placeholder="Un aviso, un recordatorio, un material que subiste…"></textarea></div>
+      <div class="acciones">
+        <button class="btn btn-p" data-accion="confirmar-publicacion">Publicar</button>
+        <button class="btn btn-s" data-accion="cerrar">Cancelar</button>
+      </div>`);
+  }
+  else if (cual === "confirmar-publicacion"){
+    const txt = $("#pub-txt").value.trim();
+    if (!txt){ tostada("Escribí algo antes de publicar."); return; }
+    (PUBLICACIONES[estado.materia] ||= []).unshift({ autor:PERFIL.docente.nombre, cuando:"Recién", texto:txt });
+    cerrarModal(); pintar(); tostada("Publicado en el muro.");
+  }
+  else if (cual === "asistencia"){ tostada("La planilla de asistencia se conecta al sistema de gestión del colegio."); }
+  else if (cual === "cerrar"){ cerrarModal(); }
+}
+
+pintar();
+setInterval(() => { if (estado.vista === "hoy") pintar(); }, 60000);
+</script>
+</body>
+</html>
